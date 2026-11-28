@@ -67,18 +67,18 @@ public class LeaderboardController {
             return false;
         }
 
-        // Keep the current records in case saving fails.
-        ArrayList<PlayerRecord> previousRecords =
-            leaderboard.getRecords();
+        // Load existing records before adding a new one.
+        loadLeaderboard();
 
-        // Add the new record and save the updated leaderboard.
+        ArrayList<PlayerRecord> previousRecords =
+            new ArrayList<>(leaderboard.getRecords());
+
         leaderboard.addRecord(record);
 
         boolean saved = fileHandler.saveRecords(
             leaderboard.getRecords()
         );
 
-        // Restore the previous records if saving was unsuccessful.
         if (!saved) {
             leaderboard.setRecords(previousRecords);
             return false;

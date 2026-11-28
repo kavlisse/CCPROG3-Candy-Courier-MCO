@@ -20,11 +20,13 @@ public class MainFrame extends JFrame {
     public MainFrame() {
         super("Candy Courier");
 
+        // LEADERBOARD INITIALIZATION
         LeaderboardController lc = new LeaderboardController(
             new Leaderboard(),
             new LeaderboardFileHandler("leaderboard.txt")
         );
 
+        // GAME INITIALIZATION
         controller = new GameController(new Game(), lc);
 
         MainMenuPanel menu = new MainMenuPanel(this);
@@ -32,11 +34,13 @@ public class MainFrame extends JFrame {
 
         gameplay = new GamePanel(this, controller);
 
+        // LEADERBOARD SCREEN
         leaderboard = new LeaderboardPanel(
             controller.getLeaderboardController(),
             this::showMenu
         );
 
+        // SCREEN NAVIGATION
         root.add(menu, "menu");
         root.add(setup, "setup");
         root.add(gameplay, "game");
