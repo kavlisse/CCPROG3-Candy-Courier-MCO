@@ -9,7 +9,9 @@ import java.util.ArrayList;
  * @version 1.1
  */
 
-public class World {
+public class World implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** The two-dimensional grid containing the buildings in the world. */
     private Building[][] grid;

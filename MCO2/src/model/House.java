@@ -9,6 +9,8 @@ package model;
  */
 public class House extends Building {
 
+    private static final long serialVersionUID = 1L;
+
     /** The candies required by the house. */
     private Candy[] requiredCandies;
 

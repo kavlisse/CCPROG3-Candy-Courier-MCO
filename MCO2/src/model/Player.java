@@ -7,7 +7,9 @@ package model;
  * @author Katelyn and Shaira
  * @version 1.3
  */
-public class Player {
+public class Player implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** The name of the player. */
     private String name;

@@ -10,6 +10,8 @@ package model;
  */
 public class Factory extends Building {
 
+    private static final long serialVersionUID = 1L;
+
     /** The two-dimensional grid containing the factory's candies. */
     private Candy[][] productionGrid;
 

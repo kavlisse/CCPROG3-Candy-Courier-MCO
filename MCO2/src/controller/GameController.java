@@ -7,6 +7,9 @@ import model.Game;
 import model.PlayerRecord;
 import model.Building;
 import model.House;
+import model.AppendixGameData;
+import persistence.AppendixDataFileHandler;
+import persistence.GameSaveFileHandler;
 
 /**
  * Controls the overall game flow and coordinates
@@ -38,6 +41,15 @@ public class GameController {
     /** Tracks whether the final player record was saved. */
     private boolean recordSaved;
 
+    /** Handles saving and loading the current game. */
+    private final GameSaveFileHandler saveFileHandler;
+
+    /** Loads the optional factory and order information from text files. */
+    private final AppendixDataFileHandler appendixDataFileHandler;
+
+    /** Describes whether optional Appendix C/D data was loaded or skipped. */
+    private String appendixDataStatus = "Built-in base game data is active.";
+
 
     /**
      * Constructs a GameController and initializes
@@ -58,12 +70,10 @@ public class GameController {
 
         this.game = game;
         this.leaderboardController = leaderboardController;
+        this.saveFileHandler = new GameSaveFileHandler("savegame.dat");
+        this.appendixDataFileHandler = new AppendixDataFileHandler();
 
-        this.playerController = new PlayerController(game);
-        this.factoryController = new FactoryController(game);
-        this.houseController = new HouseController(game);
-        this.inventoryController = new InventoryController(game);
-
+        initializeGameControllers();
         this.recordSaved = false;
 
         this.leaderboardController.loadLeaderboard();
@@ -80,6 +90,17 @@ public class GameController {
      * @param playerName the player's name
      */
     public void startGame(String playerName) {
+        startGame(playerName, true);
+    }
+
+    /**
+     * Initializes a new game and optionally loads factory and order definitions
+     * from the Appendix C and D text files.
+     *
+     * @param playerName the player's name
+     * @param useAppendixFiles true to load the optional text files
+     */
+    public void startGame(String playerName, boolean useAppendixFiles) {
 
         if (playerName == null || playerName.trim().isEmpty()) {
             return;
@@ -90,8 +111,43 @@ public class GameController {
             return;
         }
 
+        // Starting a new adventure replaces any previous saved adventure.
+        saveFileHandler.deleteSavedGame();
+
+        game.setAppendixGameData(null);
+        if (useAppendixFiles) {
+            AppendixGameData data = appendixDataFileHandler.loadAppendixData();
+            if (data != null) {
+                game.setAppendixGameData(data);
+                appendixDataStatus = appendixDataFileHandler.getLastErrorMessage();
+            } else {
+                appendixDataStatus = appendixDataFileHandler.getLastErrorMessage();
+            }
+        } else {
+            appendixDataStatus = "Optional Appendix C/D file loading is disabled. "
+                + "The built-in base game data is active.";
+        }
+
         game.initializePlayer(playerName.trim());
         recordSaved = false;
+    }
+
+    /**
+     * Returns a status message describing which game data source is active.
+     *
+     * @return the Appendix C/D loading status
+     */
+    public String getAppendixDataStatus() {
+        return appendixDataStatus;
+    }
+
+    /**
+     * Loads the optional Appendix E visual reference text.
+     *
+     * @return the contents of the visual-notes text file
+     */
+    public String getAppendixEVisualNotes() {
+        return appendixDataFileHandler.loadVisualNotes();
     }
 
 
@@ -243,6 +299,7 @@ public class GameController {
 
         if (!game.isRunning()) {
             saveFinalRecord();
+            saveFileHandler.deleteSavedGame();
         }
     }
 
@@ -259,6 +316,7 @@ public class GameController {
 
         game.endGame();
         saveFinalRecord();
+        saveFileHandler.deleteSavedGame();
     }
 
 
@@ -286,6 +344,58 @@ public class GameController {
         if (saved) {
             recordSaved = true;
         }
+    }
+
+
+    // ==========================================
+    // SAVE AND CONTINUE
+    // ==========================================
+
+    /**
+     * Saves the current active game so it can be continued later.
+     *
+     * @return true if the save was successful
+     */
+    public boolean saveGame() {
+        return saveFileHandler.saveGame(game);
+    }
+
+    /**
+     * Loads the previously saved active game and reconnects its controllers.
+     *
+     * @return true if a saved game was loaded successfully
+     */
+    public boolean loadSavedGame() {
+        Game savedGame = saveFileHandler.loadGame();
+
+        if (savedGame == null || savedGame.getPlayer() == null
+                || !savedGame.isRunning()) {
+            return false;
+        }
+
+        game = savedGame;
+        initializeGameControllers();
+        recordSaved = false;
+        return true;
+    }
+
+    /**
+     * Checks whether a saved game is available to continue.
+     *
+     * @return true if a save file exists
+     */
+    public boolean hasSavedGame() {
+        return saveFileHandler.hasSavedGame();
+    }
+
+    /**
+     * Recreates the controllers so that they reference the current Game.
+     */
+    private void initializeGameControllers() {
+        playerController = new PlayerController(game);
+        factoryController = new FactoryController(game);
+        houseController = new HouseController(game);
+        inventoryController = new InventoryController(game);
     }
 
 

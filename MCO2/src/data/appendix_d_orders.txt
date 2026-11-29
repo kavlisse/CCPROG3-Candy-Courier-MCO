@@ -1,0 +1,19 @@
+# Appendix D - Order Details
+# Format: name|introducedRank|accomplishableRank|introductionRow|introductionColumn|xpReward|type:flavor:quantity;type:flavor:quantity
+# Coordinates are the introduction coordinates from the specification.
+House A|0|0|1|1|100|Candy Corn:N/A:4;Gummy:Any:2;Lollipop:Any:2;Marshmallow:Any:2
+House B|0|0|5|2|150|Candy Corn:N/A:15
+House C|0|1|3|6|250|Gummy:Any:5;Marshmallow:Any:5;Pastillas:Any:5;Yema:Any:5;Polvoron:Any:5
+House D|1|4|8|6|400|Candy Corn:N/A:5;Candy Cane:N/A:5;Pastillas:Any:10;Yema:Any:10;Polvoron:Any:10
+House E|2|2|0|6|300|Candy Corn:N/A:10;Yema:Any:5;Pastillas:Any:5;Lollipop:Ube:5;Lollipop:Macapuno:5
+House F|2|2|10|1|300|Gummy:Tablea:7;Marshmallow:Tablea:7;Pastillas:Tablea:8;Polvoron:Tablea:8
+House G|2|4|4|0|400|Pastillas:Any:20;Pastillas:Durian:10;Pastillas:Jackfruit:10
+House H|2|2|6|10|300|Polvoron:Any:10;Yema:Any:5;Pastillas:Any:5;Gummy:Mango:5;Marshmallow:Pandan:5
+House I|3|3|0|3|450|Lollipop:Jackfruit:9;Lollipop:Durian:9;Lollipop:Pandan:9;Lollipop:Ube:9;Lollipop:Macapuno:9
+House J|3|3|3|0|350|Candy Corn:N/A:5;Marshmallow:Mango:6;Yema:Mango:7;Pastillas:Mango:8;Gummy:Mango:9
+House K|3|3|9|0|400|Gummy:Ube:10;Gummy:Mango:10;Gummy:Macapuno:10;Gummy:Pandan:10
+House L|3|3|12|5|300|Pastillas:Ube:10;Yema:Ube:10;Polvoron:Ube:10
+House M|3|3|12|12|300|Pastillas:Pandan:10;Yema:Pandan:10;Polvoron:Pandan:10
+House N|4|4|3|14|250|Candy Cane:N/A:16;Polvoron:Jackfruit:3;Polvoron:Durian:3;Lollipop:Tablea:3
+House O|4|4|14|0|1000|Candy Cane:N/A:100
+House P|4|4|14|10|250|Candy Corn:N/A:5;Candy Cane:N/A:5;Pastillas:Macapuno:5;Yema:Macapuno:5;Polvoron:Macapuno:5

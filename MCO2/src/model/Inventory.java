@@ -9,7 +9,9 @@ import java.util.ArrayList;
  * @author Katelyn and Shaira
  * @version 1.2
  */
-public class Inventory {
+public class Inventory implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** The maximum number of candies the player can hold. */
     private int capacity;
