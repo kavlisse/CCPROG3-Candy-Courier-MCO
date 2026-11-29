@@ -71,10 +71,9 @@ public class OrdersPanel extends JPanel {
 
         JPanel card = Ui.card();
         card.setLayout(new BorderLayout(14, 14));
-        card.setMaximumSize(new Dimension(
-            Integer.MAX_VALUE, 260
-        ));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 280));
 
+        // HEADER
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
@@ -85,6 +84,7 @@ public class OrdersPanel extends JPanel {
         ));
 
         JLabel name = Ui.heading(house.getName());
+
         JLabel description = Ui.smallLabel(
             "CANDY DELIVERY REQUEST"
         );
@@ -94,21 +94,14 @@ public class OrdersPanel extends JPanel {
         titleGroup.add(description);
 
         JLabel status = new JLabel(
-            delivered ? "✓  COMPLETED" : "●  PENDING"
+            delivered ? "COMPLETED" : "PENDING"
         );
 
-        status.setFont(new Font(
-            "Segoe UI", Font.BOLD, 10
-        ));
-
+        status.setFont(new Font("Segoe UI", Font.BOLD, 10));
         status.setForeground(
             delivered ? Ui.GREEN_DARK : Ui.BERRY
         );
-
-        status.setBorder(new EmptyBorder(
-            8, 12, 8, 12
-        ));
-
+        status.setBorder(new EmptyBorder(8, 12, 8, 12));
         status.setOpaque(true);
         status.setBackground(
             delivered
@@ -121,6 +114,37 @@ public class OrdersPanel extends JPanel {
 
         card.add(header, BorderLayout.NORTH);
 
+        // REQUIREMENTS
+        JPanel content = new JPanel();
+        content.setOpaque(false);
+        content.setLayout(new BoxLayout(
+            content, BoxLayout.Y_AXIS
+        ));
+
+        JPanel levelPanel = new JPanel(new BorderLayout());
+        levelPanel.setBackground(Ui.BLUSH);
+        levelPanel.setBorder(
+            new EmptyBorder(9, 12, 9, 12)
+        );
+
+        JLabel levelLabel = Ui.smallLabel(
+            "REQUIRED PLAYER LEVEL"
+        );
+
+        JLabel levelValue = Ui.label(
+            "Level " + house.getUnlockLevel()
+        );
+        levelValue.setFont(new Font(
+            "Segoe UI", Font.BOLD, 13
+        ));
+        levelValue.setForeground(Ui.BERRY);
+
+        levelPanel.add(levelLabel, BorderLayout.WEST);
+        levelPanel.add(levelValue, BorderLayout.EAST);
+
+        content.add(levelPanel);
+        content.add(Box.createVerticalStrut(9));
+
         JPanel requirements = new JPanel(
             new GridLayout(0, 2, 9, 9)
         );
@@ -129,19 +153,24 @@ public class OrdersPanel extends JPanel {
         Candy[] candies = house.getRequiredCandies();
         int[] quantities = house.getRequiredQuantities();
 
+        int[] collected =
+            c.getHouseController().getOrderProgress(house);
+
         for (int i = 0; i < candies.length; i++) {
+
             JPanel item = new JPanel(new BorderLayout(8, 0));
             item.setBackground(Ui.BLUSH);
-            item.setBorder(new EmptyBorder(
-                10, 12, 10, 12
-            ));
+            item.setBorder(
+                new EmptyBorder(10, 12, 10, 12)
+            );
 
             JLabel candy = Ui.label(
-                "🍬  " + candies[i].getCandyType()
+                candies[i].getCandyType()
             );
 
             JLabel quantity = Ui.label(
-                "× " + quantities[i]
+                (collected.length > i ? collected[i] : 0)
+                + " / " + quantities[i]
             );
 
             quantity.setFont(new Font(
@@ -155,15 +184,16 @@ public class OrdersPanel extends JPanel {
             requirements.add(item);
         }
 
-        card.add(requirements, BorderLayout.CENTER);
+        content.add(requirements);
+        card.add(content, BorderLayout.CENTER);
 
+        // FOOTER
         JPanel footer = new JPanel(new BorderLayout());
         footer.setOpaque(false);
 
         JLabel reward = Ui.label(
-            "✦  +" + house.getXPReward() + " XP"
+            "+" + house.getXPReward() + " XP"
         );
-
         reward.setFont(new Font(
             "Segoe UI", Font.BOLD, 16
         ));

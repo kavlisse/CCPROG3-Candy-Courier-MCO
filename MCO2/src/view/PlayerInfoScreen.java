@@ -48,15 +48,23 @@ class PlayerInfoScreen extends JPanel {
         if (p == null) {
             details.add(Ui.heading("No courier yet"));
         } else {
+
+            // COURIER IDENTITY CARD
             JPanel identity = Ui.darkCard();
             identity.setLayout(new BoxLayout(
                 identity, BoxLayout.Y_AXIS
             ));
 
-            JLabel avatar = new JLabel("🧑‍🍬");
+            JLabel avatar = new JLabel(
+                p.getName().isEmpty()
+                    ? "?"
+                    : p.getName().substring(0, 1).toUpperCase()
+            );
+
             avatar.setFont(new Font(
-                "Segoe UI Emoji", Font.PLAIN, 42
+                "Segoe UI", Font.BOLD, 38
             ));
+            avatar.setForeground(Ui.PINK);
 
             JLabel name = new JLabel(p.getName());
             name.setFont(new Font(
@@ -80,32 +88,40 @@ class PlayerInfoScreen extends JPanel {
 
             details.add(identity);
 
-            addStat("✦", "TOTAL EXPERIENCE",
+            // EXPERIENCE
+            addStat("TOTAL EXPERIENCE",
                 p.getTotalXP() + " XP");
 
-            addStat("★", "STAR RANK",
+            // STAR RANK
+            addStat("STAR RANK",
                 String.valueOf(p.getStarRank()));
 
-            addStat("⬆", "XP TO NEXT RANK",
+            // NEXT RANK
+            addStat("XP TO NEXT RANK",
                 String.valueOf(p.getXPNeededForNextRank()));
 
-            addStat("👣", "TOTAL STEPS",
+            // TOTAL STEPS
+            addStat("TOTAL STEPS",
                 String.valueOf(p.getTotalSteps()));
 
-            addStat("🎒", "INVENTORY",
+            // INVENTORY
+            addStat("INVENTORY",
                 p.getInventory().getCandyCount()
                 + " / " + p.getInventory().getCapacity());
 
-            addStat("🗺", "WORLD SIZE",
+            // WORLD SIZE
+            addStat("WORLD SIZE",
                 c.getGame().getWorld().getGridSize()
                 + " × "
                 + c.getGame().getWorld().getGridSize());
 
-            addStat("📍", "CURRENT LOCATION",
+            // CURRENT LOCATION
+            addStat("CURRENT LOCATION",
                 "Row " + (p.getRow() + 1)
                 + ", Column " + (p.getColumn() + 1));
 
-            addStat("↗", "DIAGONAL MOVEMENT",
+            // DIAGONAL MOVEMENT
+            addStat("DIAGONAL MOVEMENT",
                 p.canMoveDiagonally()
                 ? "Unlocked"
                 : "Locked");
@@ -116,18 +132,15 @@ class PlayerInfoScreen extends JPanel {
     }
 
     private void addStat(
-        String icon,
         String title,
         String value
     ) {
         JPanel card = Ui.card();
-        card.setLayout(new BorderLayout(10, 8));
+        card.setLayout(new BorderLayout());
 
-        JLabel symbol = new JLabel(icon);
-        symbol.setFont(new Font(
-            "Segoe UI Emoji", Font.PLAIN, 25
+        card.setBorder(new EmptyBorder(
+            20, 22, 20, 22
         ));
-        symbol.setForeground(Ui.BERRY);
 
         JPanel text = new JPanel();
         text.setOpaque(false);
@@ -144,10 +157,9 @@ class PlayerInfoScreen extends JPanel {
         number.setForeground(Ui.DARK);
 
         text.add(heading);
-        text.add(Box.createVerticalStrut(7));
+        text.add(Box.createVerticalStrut(9));
         text.add(number);
 
-        card.add(symbol, BorderLayout.WEST);
         card.add(text, BorderLayout.CENTER);
 
         details.add(card);

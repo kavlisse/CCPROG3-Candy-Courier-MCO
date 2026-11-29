@@ -21,6 +21,9 @@ public class House extends Building {
     /** Indicates whether the house's order has been completed. */
     private boolean delivered;
 
+    /** The player level required to visit this house. */
+    private int unlockLevel = 1;
+
     /**
      * Constructs a House with the specified name, location,
      * candy orders, required quantities, and XP reward.
@@ -140,6 +143,39 @@ public class House extends Building {
         }
 
         return false;
+    }
+    /**
+     * Returns the collected quantities for each order requirement.
+     *
+     * @param inventory the player's inventory
+     * @return the collected quantity for each requirement
+     */
+    public int[] getCollectedQuantities(Inventory inventory) {
+
+        if (inventory == null) {
+            return new int[requiredCandies.length];
+        }
+
+        return inventory.getRequirementProgress(
+                requiredCandies, requiredQuantities);
+    }
+
+    /**
+     * Returns the player level required to visit this house.
+     *
+     * @return the required unlock level
+     */
+    public int getUnlockLevel() {
+        return unlockLevel;
+    }
+
+    /**
+     * Sets the player level required to visit this house.
+     *
+     * @param unlockLevel the required player level
+     */
+    public void setUnlockLevel(int unlockLevel) {
+        this.unlockLevel = unlockLevel;
     }
 
     /**

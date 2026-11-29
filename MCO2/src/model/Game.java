@@ -1,3 +1,4 @@
+
 package model;
 
 import java.util.ArrayList;
@@ -29,6 +30,8 @@ public class Game {
     /** Tracks the highest rank for which factories have been introduced. */
     private int highestFactoryRankAdded = -1;
 
+    /** Tracks the unlock level of the houses currently being initialized. */
+    private int currentHouseUnlockLevel = 1;
 
     /**
      * Constructs a new game with the initial world size,
@@ -446,6 +449,8 @@ public class Game {
      */
     private void placeHousesForRank(int rank) {
 
+        currentHouseUnlockLevel = rank + 1;
+
         int introductionGridSize = 7 + (rank * 2);
 
         int offset = (world.getGridSize() - introductionGridSize) / 2;
@@ -682,10 +687,12 @@ public class Game {
             xp
         );
 
+        // Assign the player level required to visit this house.
+        house.setUnlockLevel(currentHouseUnlockLevel);
+
         world.addHouse(house);
         world.placeBuilding(house, actualRow, actualColumn);
     }
-
 
     // ==========================================
     // GENERAL GAME GETTERS

@@ -1,7 +1,8 @@
-
 package view;
 
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.*;
 
 import controller.*;
@@ -20,13 +21,11 @@ public class MainFrame extends JFrame {
     public MainFrame() {
         super("Candy Courier");
 
-        // LEADERBOARD INITIALIZATION
         LeaderboardController lc = new LeaderboardController(
             new Leaderboard(),
             new LeaderboardFileHandler("leaderboard.txt")
         );
 
-        // GAME INITIALIZATION
         controller = new GameController(new Game(), lc);
 
         MainMenuPanel menu = new MainMenuPanel(this);
@@ -34,13 +33,11 @@ public class MainFrame extends JFrame {
 
         gameplay = new GamePanel(this, controller);
 
-        // LEADERBOARD SCREEN
         leaderboard = new LeaderboardPanel(
             controller.getLeaderboardController(),
             this::showMenu
         );
 
-        // SCREEN NAVIGATION
         root.add(menu, "menu");
         root.add(setup, "setup");
         root.add(gameplay, "game");
@@ -49,7 +46,15 @@ public class MainFrame extends JFrame {
         root.setBackground(Ui.BACKGROUND);
 
         setContentPane(root);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent event) {
+                closeApplication();
+            }
+        });
+
         setMinimumSize(new Dimension(1050, 700));
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
@@ -83,6 +88,27 @@ public class MainFrame extends JFrame {
 
     public void showMessage(String message) {
         Ui.message(this, message);
+    }
+
+    private void closeApplication() {
+        if (controller.getGame().getPlayer() != null
+                && controller.getGame().isRunning()) {
+
+            boolean confirmed = Ui.confirm(
+                this,
+                "END ADVENTURE",
+                "Exit the game? Your current run will be recorded.",
+                "EXIT GAME",
+                "KEEP PLAYING"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+        }
+
+        controller.quitGame();
+        dispose();
     }
 
     public void endSession() {

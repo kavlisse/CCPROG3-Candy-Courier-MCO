@@ -1,4 +1,3 @@
-
 package view;
 
 import java.awt.*;
@@ -18,8 +17,7 @@ public class InventoryPanel extends JPanel {
 
     private final JList<String> list = new JList<>(model);
 
-    private final JLabel countLabel =
-        Ui.heading("0 / 0");
+    private final JLabel countLabel = Ui.heading("0 / 0");
 
     private final JLabel selectionStatus =
         Ui.smallLabel("Select candies to discard.");
@@ -57,9 +55,7 @@ public class InventoryPanel extends JPanel {
         capacityTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         countLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        countLabel.setFont(new Font(
-            "Segoe UI", Font.BOLD, 21
-        ));
+        countLabel.setFont(new Font("Segoe UI", Font.BOLD, 21));
 
         capacityBar.setAlignmentX(Component.LEFT_ALIGNMENT);
         capacityBar.setMaximumSize(
@@ -92,9 +88,7 @@ public class InventoryPanel extends JPanel {
             JPanel item = new JPanel(new BorderLayout(12, 4));
             item.setOpaque(true);
 
-            item.setBackground(selected
-                ? Ui.BLUSH
-                : Color.WHITE);
+            item.setBackground(selected ? Ui.BLUSH : Color.WHITE);
 
             item.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(
@@ -153,10 +147,7 @@ public class InventoryPanel extends JPanel {
         int[] selected = list.getSelectedIndices();
 
         if (selected.length == 0) {
-            Ui.message(
-                this,
-                "Select at least one candy to discard."
-            );
+            Ui.message(this, "Select at least one candy to discard.");
             return;
         }
 
@@ -180,10 +171,7 @@ public class InventoryPanel extends JPanel {
         int removed = c.getInventoryController()
             .discardMultipleCandies(slots);
 
-        Ui.message(
-            this,
-            removed + " candy item(s) discarded."
-        );
+        Ui.message(this, removed + " candy item(s) discarded.");
 
         refresh();
     }
@@ -219,6 +207,9 @@ public class InventoryPanel extends JPanel {
 
         if (candies.isEmpty()) {
             model.addElement("Your inventory is empty.");
+            list.setEnabled(false);
+        } else {
+            list.setEnabled(true);
         }
 
         selectionStatus.setText("Select candies to discard.");

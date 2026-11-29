@@ -317,4 +317,57 @@ public class Inventory {
 
         return inventoryFlavor.equalsIgnoreCase(requiredFlavor);
     }
+
+    /**
+     * Returns how many candies currently satisfy each order requirement.
+     * Specific-flavor requirements are allocated before "Any" requirements.
+     *
+     * @param requiredCandies the candies required by the house
+     * @param requiredQuantities the required quantity of each candy
+     * @return the collected quantity for each requirement
+     */
+    public int[] getRequirementProgress(
+            Candy[] requiredCandies, int[] requiredQuantities) {
+
+        if (requiredCandies == null || requiredQuantities == null
+                || requiredCandies.length != requiredQuantities.length) {
+            return new int[0];
+        }
+
+        int[] progress = new int[requiredCandies.length];
+        boolean[] used = new boolean[candies.size()];
+
+        for (int pass = 0; pass < 2; pass++) {
+
+            for (int i = 0; i < requiredCandies.length; i++) {
+
+                Candy required = requiredCandies[i];
+
+                if (required == null || requiredQuantities[i] <= 0) {
+                    continue;
+                }
+
+                boolean anyFlavor =
+                        "Any".equalsIgnoreCase(required.getCandyFlavor());
+
+                if ((pass == 0 && anyFlavor)
+                        || (pass == 1 && !anyFlavor)) {
+                    continue;
+                }
+
+                for (int j = 0; j < candies.size()
+                        && progress[i] < requiredQuantities[i]; j++) {
+
+                    if (!used[j] && matchesRequiredCandy(
+                            candies.get(j), required)) {
+
+                        used[j] = true;
+                        progress[i]++;
+                    }
+                }
+            }
+        }
+
+        return progress;
+    }
 }

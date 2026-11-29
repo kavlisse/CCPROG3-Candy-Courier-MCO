@@ -169,6 +169,21 @@ public class HouseController {
         return completedCount;
     }
 
+    /**
+     * Returns the collected quantities for a house's order requirements.
+     *
+     * @param house the house whose order progress will be checked
+     * @return the collected quantity for each requirement
+     */
+    public int[] getOrderProgress(House house) {
+
+        if (house == null || game == null || game.getPlayer() == null) {
+            return new int[0];
+        }
+
+        return house.getCollectedQuantities(
+                game.getPlayer().getInventory());
+    }
 
     /**
      * Returns the number of house orders that remain incomplete.

@@ -19,15 +19,14 @@ public class HousePanel {
         House house
     ) {
         if (house.isDelivered()) {
-            Ui.message(
-                parent,
-                "This delivery quest is already complete."
-            );
+            Ui.message(parent, "This delivery quest is already complete.");
             return;
         }
 
         Candy[] candies = house.getRequiredCandies();
         int[] quantities = house.getRequiredQuantities();
+
+        int[] collected = c.getHouseController().getOrderProgress(house);
 
         JDialog dialog = new JDialog(
             SwingUtilities.getWindowAncestor(parent),
@@ -39,11 +38,10 @@ public class HousePanel {
         root.setBackground(Ui.CREAM);
         root.setBorder(new EmptyBorder(24, 26, 22, 26));
 
+        // HEADER
         JPanel header = new JPanel(new BorderLayout(10, 0));
         header.setBackground(Ui.DARK);
-        header.setBorder(new EmptyBorder(
-            18, 20, 18, 20
-        ));
+        header.setBorder(new EmptyBorder(18, 20, 18, 20));
 
         JPanel titleGroup = new JPanel();
         titleGroup.setOpaque(false);
@@ -51,13 +49,11 @@ public class HousePanel {
             titleGroup, BoxLayout.Y_AXIS
         ));
 
-        JLabel eyebrow = Ui.eyebrow("NEW DELIVERY REQUEST");
+        JLabel eyebrow = Ui.eyebrow("CANDY DELIVERY REQUEST");
         eyebrow.setForeground(Ui.PINK);
 
         JLabel title = new JLabel(house.getName());
-        title.setFont(new Font(
-            "Segoe UI", Font.BOLD, 23
-        ));
+        title.setFont(new Font("Segoe UI", Font.BOLD, 23));
         title.setForeground(Color.WHITE);
 
         JLabel subtitle = new JLabel(
@@ -72,16 +68,10 @@ public class HousePanel {
         titleGroup.add(Box.createVerticalStrut(4));
         titleGroup.add(subtitle);
 
-        JLabel icon = new JLabel("🏠");
-        icon.setFont(new Font(
-            "Segoe UI Emoji", Font.PLAIN, 38
-        ));
-
         header.add(titleGroup, BorderLayout.CENTER);
-        header.add(icon, BorderLayout.EAST);
-
         root.add(header, BorderLayout.NORTH);
 
+        // CONTENT
         JPanel content = new JPanel(new BorderLayout(12, 15));
         content.setOpaque(false);
 
@@ -91,24 +81,44 @@ public class HousePanel {
             section, BoxLayout.Y_AXIS
         ));
 
-        JLabel requirementsTitle = Ui.eyebrow(
-            "ORDER REQUIREMENTS"
-        );
+        JLabel requirementsTitle =
+            Ui.eyebrow("ORDER REQUIREMENTS");
 
         section.add(requirementsTitle);
         section.add(Box.createVerticalStrut(12));
 
+        // Required level
+        JPanel levelCard = new JPanel(new BorderLayout());
+        levelCard.setBackground(Ui.BLUSH);
+        levelCard.setBorder(new EmptyBorder(12, 14, 12, 14));
+
+        JLabel levelLabel = new JLabel("REQUIRED PLAYER LEVEL");
+        levelLabel.setFont(Ui.SMALL);
+        levelLabel.setForeground(Ui.MUTED);
+
+        JLabel levelValue = new JLabel(
+            "Level " + house.getUnlockLevel()
+        );
+        levelValue.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        levelValue.setForeground(Ui.BERRY);
+
+        levelCard.add(levelLabel, BorderLayout.WEST);
+        levelCard.add(levelValue, BorderLayout.EAST);
+
+        section.add(levelCard);
+        section.add(Box.createVerticalStrut(12));
+
+        // Candy requirements
         JPanel requirements = new JPanel(
             new GridLayout(0, 2, 9, 9)
         );
         requirements.setOpaque(false);
 
         for (int i = 0; i < candies.length; i++) {
+
             JPanel item = new JPanel(new BorderLayout(8, 3));
             item.setBackground(Ui.BLUSH);
-            item.setBorder(new EmptyBorder(
-                12, 12, 12, 12
-            ));
+            item.setBorder(new EmptyBorder(12, 12, 12, 12));
 
             JPanel details = new JPanel();
             details.setOpaque(false);
@@ -132,22 +142,34 @@ public class HousePanel {
             details.add(flavor);
 
             JLabel quantity = new JLabel(
-                "× " + quantities[i]
+                (collected.length > i ? collected[i] : 0)
+                + " / " + quantities[i]
             );
             quantity.setFont(new Font(
-                "Segoe UI", Font.BOLD, 16
+                "Segoe UI", Font.BOLD, 15
             ));
             quantity.setForeground(Ui.BERRY);
 
-            item.add(new JLabel("🍬"), BorderLayout.WEST);
             item.add(details, BorderLayout.CENTER);
             item.add(quantity, BorderLayout.EAST);
 
             requirements.add(item);
         }
 
-        section.add(requirements);
+        JScrollPane requirementsScroll =
+            new JScrollPane(requirements);
 
+        requirementsScroll.setBorder(
+            BorderFactory.createEmptyBorder()
+        );
+        requirementsScroll.getViewport().setOpaque(false);
+        requirementsScroll.setOpaque(false);
+        requirementsScroll.getVerticalScrollBar()
+            .setUnitIncrement(14);
+
+        section.add(requirementsScroll);
+
+        // XP REWARD
         JPanel reward = Ui.accentCard();
         reward.setLayout(new BorderLayout());
 
@@ -178,12 +200,13 @@ public class HousePanel {
 
         root.add(content, BorderLayout.CENTER);
 
+        // BUTTONS
         JPanel footer = new JPanel(
             new FlowLayout(FlowLayout.RIGHT, 9, 0)
         );
         footer.setOpaque(false);
 
-        JButton deliver = Ui.button("DELIVER ORDER  →");
+        JButton deliver = Ui.button("DELIVER ORDER");
         JButton cancel = Ui.secondaryButton("CANCEL");
 
         deliver.addActionListener(e -> {
@@ -192,8 +215,8 @@ public class HousePanel {
 
                 Ui.message(
                     parent,
-                    "Quest completed! +"
-                    + house.getXPReward() + " XP"
+                    "Quest completed! +" +
+                    house.getXPReward() + " XP"
                 );
             } else {
                 Ui.message(
@@ -211,8 +234,8 @@ public class HousePanel {
         root.add(footer, BorderLayout.SOUTH);
 
         dialog.setContentPane(root);
-        dialog.setSize(550, 560);
-        dialog.setMinimumSize(new Dimension(480, 500));
+        dialog.setSize(550, 600);
+        dialog.setMinimumSize(new Dimension(480, 520));
         dialog.setResizable(true);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);

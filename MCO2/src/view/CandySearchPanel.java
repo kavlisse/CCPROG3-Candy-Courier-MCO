@@ -1,8 +1,7 @@
-
 package view;
 
 import java.awt.*;
-import java.util.LinkedHashSet;
+import java.util.TreeSet;
 import java.util.Set;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -52,15 +51,8 @@ public class CandySearchPanel extends JPanel {
         );
         fields.setOpaque(false);
 
-        JPanel typeField = createSearchField(
-            "CANDY TYPE",
-            typeQuery
-        );
-
-        JPanel flavorField = createSearchField(
-            "FLAVOR",
-            flavorQuery
-        );
+        JPanel typeField = createSearchField("CANDY TYPE", typeQuery);
+        JPanel flavorField = createSearchField("FLAVOR", flavorQuery);
 
         fields.add(typeField);
         fields.add(flavorField);
@@ -73,9 +65,7 @@ public class CandySearchPanel extends JPanel {
 
         JPanel top = new JPanel();
         top.setOpaque(false);
-        top.setLayout(new BoxLayout(
-            top, BoxLayout.Y_AXIS
-        ));
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
 
         top.add(header);
         top.add(Box.createVerticalStrut(18));
@@ -106,9 +96,7 @@ public class CandySearchPanel extends JPanel {
     ) {
         JPanel panel = new JPanel();
         panel.setOpaque(false);
-        panel.setLayout(new BoxLayout(
-            panel, BoxLayout.Y_AXIS
-        ));
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
         JLabel heading = Ui.eyebrow(label);
 
@@ -139,14 +127,10 @@ public class CandySearchPanel extends JPanel {
         }
 
         java.util.ArrayList<Factory> matches =
-            c.getFactoryController().searchCandies(
-                type, flavor
-            );
+            c.getFactoryController().searchCandies(type, flavor);
 
         if (matches.isEmpty()) {
-            resultCount.setText(
-                "No matching factories found."
-            );
+            resultCount.setText("No matching factories found.");
 
             JPanel empty = Ui.card();
             empty.setLayout(new BorderLayout());
@@ -167,9 +151,7 @@ public class CandySearchPanel extends JPanel {
                 resultsPanel.add(
                     createFactoryCard(factory, type, flavor)
                 );
-                resultsPanel.add(
-                    Box.createVerticalStrut(12)
-                );
+                resultsPanel.add(Box.createVerticalStrut(12));
             }
         }
 
@@ -223,7 +205,8 @@ public class CandySearchPanel extends JPanel {
         Candy[][] grid =
             c.getFactoryController().getProductionGrid(factory);
 
-        Set<String> found = new LinkedHashSet<>();
+        Set<String> found =
+            new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 
         if (grid != null) {
             for (Candy[] row : grid) {
@@ -237,8 +220,7 @@ public class CandySearchPanel extends JPanel {
 
                     boolean flavorMatch =
                         flavor.isEmpty()
-                        || candy.getCandyFlavor()
-                            .equalsIgnoreCase(flavor);
+                        || candy.getCandyFlavor().equalsIgnoreCase(flavor);
 
                     if (typeMatch && flavorMatch) {
                         found.add(
@@ -255,9 +237,7 @@ public class CandySearchPanel extends JPanel {
             JLabel item = Ui.label("🍬  " + variety);
             item.setOpaque(true);
             item.setBackground(Ui.BLUSH);
-            item.setBorder(new EmptyBorder(
-                10, 12, 10, 12
-            ));
+            item.setBorder(new EmptyBorder(10, 12, 10, 12));
 
             varieties.add(item);
         }
