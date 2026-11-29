@@ -7,7 +7,9 @@ package model;
  * @author Katelyn and Shaira
  * @version 1.1
  */
-public class Candy {
+public class Candy implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** The type of candy. */
     private String candyType;

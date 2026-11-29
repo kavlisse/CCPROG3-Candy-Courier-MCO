@@ -28,6 +28,7 @@ public class GamePanel extends JPanel {
 
     private final SidebarPanel sidebar;
     private final JLabel status = new JLabel("Explore the world!");
+    private JButton saveButton;
 
     public GamePanel(MainFrame frame, GameController controller) {
         this.frame = frame;
@@ -81,8 +82,30 @@ public class GamePanel extends JPanel {
             "Segoe UI", Font.PLAIN, 10
         ));
 
+        saveButton = Ui.secondaryButton("SAVE GAME");
+        saveButton.setPreferredSize(new Dimension(130, 34));
+        saveButton.setVisible(frame.isSaveContinueEnabled());
+        saveButton.addActionListener(e -> {
+            if (!frame.isSaveContinueEnabled()) {
+                Ui.message(this, "Save and Continue is currently disabled in Settings.");
+                return;
+            }
+            if (controller.saveGame()) {
+                status.setText("Progress saved. You can continue later!");
+            } else {
+                Ui.message(this, "Your game could not be saved. Please try again.");
+            }
+        });
+
+        JPanel rightControls = new JPanel(
+            new FlowLayout(FlowLayout.RIGHT, 12, 0)
+        );
+        rightControls.setOpaque(false);
+        rightControls.add(controls);
+        rightControls.add(saveButton);
+
         bottom.add(status, BorderLayout.WEST);
-        bottom.add(controls, BorderLayout.EAST);
+        bottom.add(rightControls, BorderLayout.EAST);
 
         return bottom;
     }
@@ -149,6 +172,15 @@ public class GamePanel extends JPanel {
             refreshAll();
         } else {
             status.setText("You cannot move that way.");
+        }
+    }
+
+    /** Updates optional controls after the player changes application settings. */
+    public void refreshOptionalFeatureSettings() {
+        if (saveButton != null) {
+            saveButton.setVisible(frame.isSaveContinueEnabled());
+            revalidate();
+            repaint();
         }
     }
 

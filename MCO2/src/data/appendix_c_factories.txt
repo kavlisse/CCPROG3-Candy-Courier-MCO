@@ -1,0 +1,13 @@
+# Appendix C - Factory Details
+# Format: name|introducedRank|introductionRow|introductionColumn|type:flavor;type:flavor
+# Coordinates are the introduction coordinates from the specification.
+Factory 1|0|0|6|Candy Corn:N/A;Lollipop:Ube;Lollipop:Mango;Lollipop:Macapuno;Lollipop:Pandan
+Factory 2|0|6|0|Gummy:Ube;Gummy:Mango;Gummy:Macapuno;Gummy:Pandan;Marshmallow:Ube;Marshmallow:Mango;Marshmallow:Macapuno;Marshmallow:Pandan
+Factory 3|1|0|0|Pastillas:Ube;Pastillas:Mango;Pastillas:Macapuno;Pastillas:Pandan;Yema:Ube;Yema:Mango;Yema:Macapuno;Yema:Pandan;Polvoron:Ube;Polvoron:Mango;Polvoron:Macapuno;Polvoron:Pandan
+Factory 4|2|10|10|Gummy:Tablea;Lollipop:Tablea;Marshmallow:Tablea;Pastillas:Tablea;Yema:Tablea;Polvoron:Tablea
+Factory 5|3|0|10|Gummy:Jackfruit;Gummy:Durian;Lollipop:Jackfruit;Lollipop:Durian;Marshmallow:Jackfruit;Marshmallow:Durian
+Factory 6|3|12|6|Lollipop:Ube;Lollipop:Mango;Lollipop:Macapuno;Lollipop:Pandan;Lollipop:Tablea;Lollipop:Jackfruit;Lollipop:Durian
+Factory 7|3|5|12|Gummy:Ube;Gummy:Mango;Gummy:Macapuno;Gummy:Pandan;Gummy:Tablea;Gummy:Jackfruit;Gummy:Durian
+Factory 8|3|6|0|Marshmallow:Ube;Marshmallow:Mango;Marshmallow:Macapuno;Marshmallow:Pandan;Marshmallow:Tablea;Marshmallow:Jackfruit;Marshmallow:Durian
+Factory 9|4|0|0|Candy Corn:N/A;Candy Cane:N/A;Pastillas:Ube;Pastillas:Mango;Yema:Ube;Yema:Mango;Polvoron:Ube;Polvoron:Mango
+Factory 10|4|14|2|Pastillas:Macapuno;Pastillas:Pandan;Pastillas:Jackfruit;Pastillas:Durian;Yema:Macapuno;Yema:Pandan;Yema:Jackfruit;Yema:Durian;Polvoron:Macapuno;Polvoron:Pandan;Polvoron:Jackfruit;Polvoron:Durian

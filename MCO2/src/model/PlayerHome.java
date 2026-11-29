@@ -8,6 +8,8 @@ package model;
  */
 public class PlayerHome extends Building {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Constructs the player's home at the specified world position.
      *

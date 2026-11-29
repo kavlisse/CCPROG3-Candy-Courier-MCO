@@ -1,0 +1,72 @@
+APPENDIX E - VISUAL NOTES
+
+This file is a text reference for the visual notes in Appendix E of the MCO
+specification. Appendix E contains grid diagrams showing the locations of
+factories and houses as the world expands, together with a candy-to-factory
+reference table. The game uses the actual introduction coordinates in
+Appendix C and Appendix D and applies the same centered-world expansion rule.
+
+FACTORY / CANDY REFERENCE TABLE
+The entries below reproduce the factory identifiers shown in the Appendix E
+reference table. X refers to Factory 10 / Factory X.
+
+Candy Corn | N/A | 1,9
+Gummy | Ube | 2,7
+Gummy | Mango | 2,7
+Gummy | Macapuno | 2,7
+Gummy | Pandan | 2,7
+Gummy | Tablea | 4,7
+Gummy | Jackfruit | 5,7
+Gummy | Durian | 5,7
+Lollipop | Ube | 1,6
+Lollipop | Mango | 1,6
+Lollipop | Macapuno | 1,6
+Lollipop | Pandan | 1,6
+Lollipop | Tablea | 4,6
+Lollipop | Jackfruit | 5,6
+Lollipop | Durian | 5,6
+Marshmallow | Ube | 2,8
+Marshmallow | Mango | 2,8
+Marshmallow | Macapuno | 2,8
+Marshmallow | Pandan | 2,8
+Marshmallow | Tablea | 4,8
+Marshmallow | Jackfruit | 5,8
+Marshmallow | Durian | 5,8
+Pastillas | Ube | 3,9
+Pastillas | Mango | 3,9
+Pastillas | Macapuno | 3,X
+Pastillas | Pandan | 3,X
+Pastillas | Tablea | 4
+Pastillas | Jackfruit | X
+Pastillas | Durian | X
+Yema | Ube | 3,9
+Yema | Mango | 3,9
+Yema | Macapuno | 3,X
+Yema | Pandan | 3,X
+Yema | Tablea | 4
+Yema | Jackfruit | X
+Yema | Durian | X
+Polvoron | Ube | 3,9
+Polvoron | Mango | 3,9
+Polvoron | Macapuno | 3,X
+Polvoron | Pandan | 3,X
+Polvoron | Tablea | 4
+Polvoron | Jackfruit | X
+Polvoron | Durian | X
+Candy Cane | N/A | 9,X
+
+IMPORTANT REFERENCE NOTE
+Appendix C defines Factory 10 / Factory X as producing Pastillas, Yema, and
+Polvoron in Macapuno, Pandan, Jackfruit, and Durian flavors. It does not list
+Candy Cane for Factory 10 / X, while the Appendix E matrix shows "9,X" for
+Candy Cane. To preserve the explicit factory definitions and base gameplay,
+the application uses Appendix C as the runtime source for factory contents.
+
+HOUSE E COORDINATE NOTE
+Appendix D lists House E's final coordinate as row 11, column 9, which is also
+listed for House D. To avoid placing two houses on the same tile, the game
+uses House E's introduction coordinate (row 0, column 6 at 11x11) and applies
+the same centered expansion offset used for existing buildings. This produces
+row 2, column 8 at 15x15.
+
+The diagrams in Appendix E are visual cross-checks, not separate game rules.

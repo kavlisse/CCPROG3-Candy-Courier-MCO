@@ -10,7 +10,9 @@ import java.util.ArrayList;
  * @author Katelyn and Shaira
  * @version 1.3
  */
-public class Game {
+public class Game implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** The player participating in the game. */
     private Player player;
@@ -33,6 +35,9 @@ public class Game {
     /** Tracks the unlock level of the houses currently being initialized. */
     private int currentHouseUnlockLevel = 1;
 
+    /** Optional factory and order definitions loaded from Appendices C and D. */
+    private AppendixGameData appendixGameData;
+
     /**
      * Constructs a new game with the initial world size,
      * day number, and running status.
@@ -41,6 +46,19 @@ public class Game {
         this.world = new World(7);
         this.dayNum = 1;
         this.isRunning = true;
+    }
+
+
+    /**
+     * Sets optional data loaded from the appendix text files.
+     * A null value keeps the built-in base game definitions active.
+     *
+     * @param appendixGameData the optional definitions, or null to use built-in data
+     */
+    public void setAppendixGameData(AppendixGameData appendixGameData) {
+        if (player == null) {
+            this.appendixGameData = appendixGameData;
+        }
     }
 
 
@@ -234,7 +252,33 @@ public class Game {
      */
     public void initializeFactories() {
 
-        int rank = player.getStarRank();
+        int rank = Math.min(player.getStarRank(), 4);
+
+        // Use Appendix C text data when enabled and successfully loaded.
+        // The built-in definitions below remain the fallback base implementation.
+        if (appendixGameData != null) {
+            ArrayList<AppendixGameData.FactoryDefinition> definitions =
+                appendixGameData.getFactories();
+
+            for (int unlockRank = highestFactoryRankAdded + 1;
+                 unlockRank <= rank; unlockRank++) {
+
+                for (AppendixGameData.FactoryDefinition definition : definitions) {
+                    if (definition.getIntroducedRank() == unlockRank) {
+                        placeFactory(
+                            definition.getName(),
+                            definition.getRow(),
+                            definition.getColumn(),
+                            definition.getAllowedCandies(),
+                            definition.getIntroducedRank()
+                        );
+                    }
+                }
+
+                highestFactoryRankAdded = unlockRank;
+            }
+            return;
+        }
 
         if (rank >= 0 && highestFactoryRankAdded < 0) {
 
@@ -431,6 +475,38 @@ public class Game {
     private void initializeNewHouses() {
 
         int currentRank = Math.min(player.getStarRank(), 4);
+
+        // Use Appendix D text data when enabled and successfully loaded.
+        // A missing or invalid file leaves the built-in base definitions in use.
+        if (appendixGameData != null) {
+            ArrayList<AppendixGameData.HouseDefinition> definitions =
+                appendixGameData.getHouses();
+
+            for (int rank = highestHouseRankAdded + 1;
+                 rank <= currentRank; rank++) {
+
+                currentHouseUnlockLevel = rank + 1;
+                int introductionGridSize = 7 + (rank * 2);
+                int offset = (world.getGridSize() - introductionGridSize) / 2;
+
+                for (AppendixGameData.HouseDefinition definition : definitions) {
+                    if (definition.getIntroducedRank() == rank) {
+                        placeHouse(
+                            definition.getName(),
+                            definition.getRow(),
+                            definition.getColumn(),
+                            definition.getRequiredCandies(),
+                            definition.getRequiredQuantities(),
+                            definition.getXPReward(),
+                            offset
+                        );
+                    }
+                }
+
+                highestHouseRankAdded = rank;
+            }
+            return;
+        }
 
         for (int rank = highestHouseRankAdded + 1;
              rank <= currentRank; rank++) {

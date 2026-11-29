@@ -7,7 +7,9 @@ package model;
  * @author Katelyn and Shaira
  * @version 1.1
  */
-public abstract class Building {
+public abstract class Building implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** The name of the building. */
     private String name;
