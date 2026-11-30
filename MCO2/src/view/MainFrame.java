@@ -606,5 +606,13 @@ public class MainFrame extends JFrame {
             showMenu();
         }
     }
-
+    
+    /**
+     * Finishes a completed adventure and returns to the main menu.
+     * The final player record has already been handled by GameController.
+     */
+    public void finishCompletedAdventure() {
+        controller.resetSession();
+        showMenu();
+    }
 }

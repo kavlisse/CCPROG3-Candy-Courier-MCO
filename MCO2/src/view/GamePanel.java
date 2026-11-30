@@ -383,6 +383,89 @@ public class GamePanel extends JPanel {
         sidebar.setActive("PROFILE");
         status.setText("Your courier profile.");
     }
+/**
+ * Displays the congratulations dialog after the player
+ * reaches the maximum star rank and completes all deliveries.
+ * Shows the player's final adventure statistics.
+ * Returns the player to the main menu after confirmation.
+ */
+private void showCompletionDialog() {
+
+    Player player = controller.getGame().getPlayer();
+
+    if (player == null) {
+        return;
+    }
+
+    JPanel panel = new JPanel();
+    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+    panel.setBackground(Ui.CREAM);
+    panel.setBorder(BorderFactory.createEmptyBorder(
+        20, 25, 20, 25
+    ));
+
+    JLabel title = new JLabel("CONGRATULATIONS!");
+    title.setFont(new Font("Segoe UI", Font.BOLD, 25));
+    title.setForeground(Ui.BERRY);
+    title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    JLabel subtitle = new JLabel(
+        "You have completed Candy Courier!"
+    );
+    subtitle.setFont(Ui.SMALL);
+    subtitle.setForeground(Ui.DARK);
+    subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    panel.add(title);
+    panel.add(Box.createVerticalStrut(8));
+    panel.add(subtitle);
+    panel.add(Box.createVerticalStrut(25));
+
+    addFinalStat(panel, "PLAYER NAME", player.getName());
+    addFinalStat(panel, "STAR RANK",
+        player.getStarRank() + " Stars");
+    addFinalStat(panel, "DAYS SPENT",
+        String.valueOf(controller.getGame().getDayNum()));
+    addFinalStat(panel, "TOTAL STEPS",
+        String.valueOf(player.getTotalSteps()));
+
+    JOptionPane.showMessageDialog(
+        frame,
+        panel,
+        "Adventure Completed",
+        JOptionPane.INFORMATION_MESSAGE
+    );
+
+    frame.finishCompletedAdventure();
+}
+
+    /**
+     * Adds a labeled statistic to the final completion dialog.
+     *
+     * @param panel the panel containing the final statistics
+     * @param label the statistic's description
+     * @param value the player's final statistic value
+     */
+    private void addFinalStat(
+        JPanel panel,
+        String label,
+        String value
+    ) {
+        JLabel heading = new JLabel(label);
+        heading.setFont(Ui.SMALL);
+        heading.setForeground(Ui.MUTED);
+        heading.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel result = new JLabel(value);
+        result.setFont(new Font("Segoe UI", Font.BOLD, 19));
+        result.setForeground(Ui.DARK);
+        result.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        panel.add(heading);
+        panel.add(Box.createVerticalStrut(4));
+        panel.add(result);
+        panel.add(Box.createVerticalStrut(15));
+    }
 
     // ==========================================
     // RETURN TO MENU
@@ -450,6 +533,11 @@ public class GamePanel extends JPanel {
             );
 
             refreshAll();
+
+            if (!controller.getGame().isRunning()) {
+                showCompletionDialog();
+                return;
+            }
 
         } else if (b instanceof PlayerHome) {
 

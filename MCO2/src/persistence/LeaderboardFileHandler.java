@@ -1,3 +1,4 @@
+
 package persistence;
 
 import java.io.BufferedReader;
@@ -18,12 +19,28 @@ import model.PlayerRecord;
  */
 public class LeaderboardFileHandler {
 
+    /**
+     * The file path of the text file used to store leaderboard records.
+     */
     private String filePath;
 
+    /**
+     * Constructs a LeaderboardFileHandler with the specified file path.
+     *
+     * @param filePath the path of the leaderboard text file
+     */
     public LeaderboardFileHandler(String filePath) {
         this.filePath = filePath;
     }
 
+    /**
+     * Loads leaderboard records from the text file.
+     * Each valid record is parsed into a PlayerRecord object.
+     * Lines with invalid formats or numbers are skipped.
+     *
+     * @return an ArrayList containing the loaded player records;
+     *         an empty list if the file cannot be read
+     */
     public ArrayList<PlayerRecord> loadRecords() {
         ArrayList<PlayerRecord> records = new ArrayList<>();
 
@@ -71,6 +88,14 @@ public class LeaderboardFileHandler {
         return records;
     }
 
+    /**
+     * Saves the provided leaderboard records to the text file.
+     * Existing file contents are overwritten with the updated records.
+     *
+     * @param records the list of player records to save
+     * @return true if the records are successfully saved;
+     *         false if an I/O error occurs
+     */
     public boolean saveRecords(ArrayList<PlayerRecord> records) {
         try (BufferedWriter writer =
                 new BufferedWriter(new FileWriter(filePath))) {

@@ -315,6 +315,7 @@ public class GameController {
 
         if (!game.isRunning()) {
             saveFinalRecord();
+
             if (game.getPlayer() != null) {
                 saveFileHandler.deleteSavedGame(game.getPlayer().getName());
             }
@@ -386,36 +387,9 @@ public class GameController {
             return false;
         }
 
-        // First, save the active adventure.
-        if (!saveFileHandler.saveGame(game)) {
-            return false;
-        }
-
-        // Then, update the player's leaderboard record.
-        return updatePlayerLeaderboardRecord();
+        return saveFileHandler.saveGame(game);
     }
 
-    /**
-     * Updates the current player's leaderboard record.
-     * Existing records for the same player are replaced.
-     *
-     * @return true if the leaderboard record was saved successfully
-     */
-    private boolean updatePlayerLeaderboardRecord() {
-
-        if (game.getPlayer() == null) {
-            return false;
-        }
-
-        PlayerRecord record = new PlayerRecord(
-            game.getPlayer().getName(),
-            game.getPlayer().getStarRank(),
-            game.getDayNum(),
-            game.getPlayer().getTotalSteps()
-        );
-
-        return leaderboardController.savePlayerRecord(record);
-    }
 
     public boolean loadSavedGame(String playerName) {
         Game savedGame = saveFileHandler.loadGame(playerName);
