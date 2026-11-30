@@ -8,39 +8,70 @@ import javax.swing.*;
 import controller.GameController;
 import model.*;
 
+/**
+ * Displays the game's world map and allows the player to interact
+ * with their current location.
+ * Handles map generation, building icons, player positioning,
+ * directional movement, and player sprite animation.
+ */
 public class WorldPanel extends JPanel {
 
+    /** The parent game panel used to access location interactions. */
     private final GamePanel parent;
+
+    /** The game controller used to retrieve game and world information. */
     private final GameController controller;
+
+    /** The panel containing the individual world map tiles. */
     private final JPanel grid = new JPanel();
 
+    /** The current direction the player sprite is facing. */
     private String playerDirection = "down";
 
     // PLAYER ANIMATION
+
+    /** The current animation frame displayed for the player sprite. */
     private int animationFrame = 0;
+
+    /** Timer responsible for updating the player's walking animation. */
     private Timer animationTimer;
 
+    /** Color used for ordinary grass tiles on the world map. */
     private static final Color GRASS =
         new Color(119, 176, 111);
 
+    /** Color used for factory locations on the world map. */
     private static final Color FACTORY =
         new Color(245, 190, 211);
 
+    /** Color used for house locations on the world map. */
     private static final Color HOUSE =
         new Color(216, 204, 241);
 
+    /** Color used for the player's home location on the world map. */
     private static final Color HOME =
         new Color(248, 219, 169);
 
+    /** Color used to highlight the player's current map tile. */
     private static final Color PLAYER =
         new Color(81, 47, 96);
 
+    /** Background color of the world map panel. */
     private static final Color BACKGROUND =
         new Color(29, 21, 38);
 
+    /** Dark color used for building icons and their labels. */
     private static final Color ICON_DARK =
         new Color(81, 47, 96);
 
+    /**
+     * Constructs the world map panel.
+     * Initializes the panel layout, background, borders, heading,
+     * subtitle, and map container where the world grid is displayed.
+     *
+     * @param parent the parent game panel used for location interactions
+     * @param controller the game controller providing access to game data
+     */
     public WorldPanel(
         GamePanel parent,
         GameController controller
@@ -129,6 +160,14 @@ public class WorldPanel extends JPanel {
 
     // UPDATE PLAYER DIRECTION AND ANIMATION
 
+    /**
+     * Updates the direction the player is facing and plays
+     * a short walking animation.
+     * Stops any previously running animation timer, resets the
+     * animation frame, and updates the map until the animation ends.
+     *
+     * @param direction the direction the player should face
+     */
     public void setPlayerDirection(String direction) {
 
         playerDirection = direction;
@@ -160,6 +199,15 @@ public class WorldPanel extends JPanel {
 
     // REFRESH MAP
 
+    /**
+     * Rebuilds the world map using the current game state.
+     * Retrieves the player and world data, determines the type of
+     * building at each grid position, creates the corresponding tiles,
+     * displays the appropriate icons and labels, and highlights
+     * the player's current location.
+     * If the player or world data is unavailable, the grid is cleared
+     * and repainted without generating map tiles.
+     */
     public void refresh() {
 
         grid.removeAll();
@@ -335,17 +383,43 @@ public class WorldPanel extends JPanel {
     // CUSTOM MAP ICONS
     // ==========================================
 
+    /**
+     * A custom Swing component responsible for drawing the icons
+     * displayed on the world map.
+     * Supports factory, house, home, and player icons using
+     * custom Graphics2D drawing operations.
+     */
     private class MapIcon extends JComponent {
 
+        /** Constant representing an empty tile with no icon. */
         static final int NONE = 0;
+
+        /** Constant identifying a factory icon. */
         static final int FACTORY = 1;
+
+        /** Constant identifying a house icon. */
         static final int HOUSE = 2;
+
+        /** Constant identifying the player's home icon. */
         static final int HOME = 3;
+
+        /** Constant identifying the player sprite icon. */
         static final int PLAYER = 4;
 
+        /** The type of map icon to display. */
         private final int type;
+
+        /** The direction the player sprite should face. */
         private final String direction;
 
+        /**
+         * Constructs a map icon with the specified type and direction.
+         * Sets the preferred and minimum dimensions of the component
+         * and makes its background transparent.
+         *
+         * @param type the type of map icon to display
+         * @param direction the direction used when displaying the player sprite
+         */
         MapIcon(int type, String direction) {
 
             this.type = type;
@@ -362,6 +436,13 @@ public class WorldPanel extends JPanel {
             setOpaque(false);
         }
 
+        /**
+         * Paints the appropriate map icon based on its assigned type.
+         * Enables antialiasing and bilinear interpolation to improve
+         * the appearance of the custom graphics.
+         *
+         * @param g the Graphics context used to paint the component
+         */
         @Override
         protected void paintComponent(Graphics g) {
 
@@ -404,6 +485,15 @@ public class WorldPanel extends JPanel {
 
         // FACTORY ICON
 
+        /**
+         * Draws the factory icon using custom geometric shapes.
+         * Includes the main building, chimneys, windows,
+         * and decorative chimney details.
+         *
+         * @param g2 the Graphics2D context used for drawing
+         * @param cx the horizontal center coordinate of the icon
+         * @param cy the vertical center coordinate of the icon
+         */
         private void drawFactory(
             Graphics2D g2,
             int cx,
@@ -470,6 +560,14 @@ public class WorldPanel extends JPanel {
 
         // HOUSE ICON
 
+        /**
+         * Draws a house icon using a polygon roof, rounded building body,
+         * and a decorative door.
+         *
+         * @param g2 the Graphics2D context used for drawing
+         * @param cx the horizontal center coordinate of the icon
+         * @param cy the vertical center coordinate of the icon
+         */
         private void drawHouse(
             Graphics2D g2,
             int cx,
@@ -509,6 +607,15 @@ public class WorldPanel extends JPanel {
 
         // BLUE COURIER SPRITE
 
+        /**
+         * Draws the player's courier sprite using the current animation
+         * frame and facing direction retrieved from PlayerSprite.
+         * If the requested sprite frame is unavailable, no image is drawn.
+         *
+         * @param g2 the Graphics2D context used for drawing the sprite
+         * @param cx the horizontal center coordinate of the icon
+         * @param cy the vertical center coordinate of the icon
+         */
         private void drawPlayer(
             Graphics2D g2,
             int cx,

@@ -9,10 +9,30 @@ import controller.GameController;
 import model.House;
 import model.Candy;
 
+/**
+ * Displays the delivery quest dialog for a house in the Candy Courier game.
+ * Shows the required player level, candy requirements, collected quantities,
+ * and experience points awarded upon completing the delivery.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class HousePanel {
 
+    /**
+     * Private constructor to prevent instantiation of this utility class.
+     */
     private HousePanel() {}
 
+    /**
+     * Displays the delivery quest dialog for the specified house.
+     * Shows the candy requirements and current collection progress.
+     * Allows the player to deliver the required candies or cancel the quest.
+     *
+     * @param parent the parent component used for positioning dialogs
+     * @param c the game controller used to access delivery functionality
+     * @param house the house containing the delivery quest
+     */
     public static void showDialog(
         Component parent,
         GameController c,

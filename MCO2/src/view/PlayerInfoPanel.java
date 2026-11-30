@@ -6,16 +6,39 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import model.Player;
 
+/**
+ * Displays the player's current adventure information and statistics.
+ * Shows the player's name, star rank, experience points, progress toward
+ * the next rank, inventory capacity, current day, and total steps taken.
+ */
 public class PlayerInfoPanel extends JPanel {
 
+    /** Label displaying the player's name. */
     private final JLabel nameLabel = new JLabel("COURIER");
+
+    /** Label displaying the player's current star rank. */
     private final JLabel rankLabel = new JLabel("RANK 0");
+
+    /** Label displaying the player's total accumulated experience points. */
     private final JLabel xpLabel = new JLabel("0 XP");
+
+    /** Label displaying the experience points needed for the next rank. */
     private final JLabel nextRankLabel = new JLabel("0 XP NEEDED");
+
+    /** Label displaying the current inventory count and maximum capacity. */
     private final JLabel inventoryLabel = new JLabel("0 / 0");
+
+    /** Label displaying the current in-game day. */
     private final JLabel dayLabel = new JLabel("DAY 1");
+
+    /** Label displaying the player's total number of steps. */
     private final JLabel stepsLabel = new JLabel("0 STEPS");
 
+    /**
+     * Constructs the player information panel.
+     * Initializes the player's identity section and statistics display,
+     * arranging them into a horizontal layout.
+     */
     public PlayerInfoPanel() {
         setLayout(new BorderLayout(20, 0));
         setBackground(Ui.BACKGROUND);
@@ -55,6 +78,14 @@ public class PlayerInfoPanel extends JPanel {
         add(stats, BorderLayout.EAST);
     }
 
+    /**
+     * Creates a statistics component containing a title and its value.
+     * Arranges the title above the corresponding value using a vertical layout.
+     *
+     * @param title the heading describing the statistic
+     * @param value the label displaying the statistic's current value
+     * @return a JPanel containing the formatted statistic
+     */
     private JPanel makeStat(String title, JLabel value) {
         JPanel panel = new JPanel();
         panel.setOpaque(false);
@@ -80,6 +111,15 @@ public class PlayerInfoPanel extends JPanel {
         return panel;
     }
 
+    /**
+     * Updates the displayed player information and adventure statistics.
+     * If the player is null, resets the player-related labels to their
+     * default values. Otherwise, retrieves the latest information from
+     * the player object and updates the corresponding labels.
+     *
+     * @param p the player whose information will be displayed, or null
+     * @param day the current in-game day
+     */
     public void refresh(Player p, int day) {
         if (p == null) {
             nameLabel.setText("COURIER");

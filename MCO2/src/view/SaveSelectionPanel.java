@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.*;
@@ -5,12 +6,29 @@ import java.util.ArrayList;
 import javax.swing.*;
 import persistence.GameSaveFileHandler.SaveSlotInfo;
 
-/** Lets the player choose which locally saved adventure to resume or delete. */
+/**
+ * Lets the player choose which locally saved adventure to resume or delete.
+ * Displays saved courier profiles along with their progress and last saved
+ * information, allowing the player to continue or permanently delete a save.
+ */
 public class SaveSelectionPanel extends JPanel {
+
+    /** The main application frame used for navigation and save operations. */
     private final MainFrame frame;
+
+    /** The container that displays the available saved adventures. */
     private final JPanel list = new JPanel();
+
+    /** The status label displaying the current saved adventure information. */
     private final JLabel status = Ui.smallLabel("Choose an adventure to continue.");
 
+    /**
+     * Constructs the save selection panel and initializes its components.
+     * Creates the header, scrollable save list, status label, and back button,
+     * then loads the available saved adventures.
+     *
+     * @param frame the main application frame used for navigation and save management
+     */
     public SaveSelectionPanel(MainFrame frame) {
         this.frame = frame;
         setLayout(new BorderLayout(18, 18));
@@ -51,6 +69,12 @@ public class SaveSelectionPanel extends JPanel {
         refreshSaves();
     }
 
+    /**
+     * Refreshes the list of saved adventures.
+     * Removes the existing save cards and retrieves the latest saved game
+     * information from the game controller. Displays an empty-state message
+     * if no saved adventures are available.
+     */
     public void refreshSaves() {
         list.removeAll();
         ArrayList<SaveSlotInfo> saves = frame.getController().getSavedGames();
@@ -73,6 +97,15 @@ public class SaveSelectionPanel extends JPanel {
         list.repaint();
     }
 
+    /**
+     * Creates a card displaying the details and available actions
+     * for a specific saved adventure.
+     * Shows the courier's name, current day, star rank, total steps,
+     * and last saved time. Provides buttons to resume or delete the save.
+     *
+     * @param save the saved adventure information to display
+     * @return a JPanel containing the saved adventure details and action buttons
+     */
     private JPanel createSaveCard(SaveSlotInfo save) {
         JPanel card = Ui.darkCard();
         card.setLayout(new BorderLayout(18, 8));

@@ -1,3 +1,12 @@
+
+/**
+ * Provides a graphical interface for searching candy factories
+ * based on candy type and flavor.
+ * Displays matching factories and their available candy varieties.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 package view;
 
 import java.awt.*;
@@ -12,16 +21,28 @@ import model.Factory;
 
 public class CandySearchPanel extends JPanel {
 
+    /** The game controller used to access factory search operations. */
     private final GameController c;
 
+    /** Text field for entering the desired candy type. */
     private final JTextField typeQuery = new JTextField(14);
+
+    /** Text field for entering the desired candy flavor. */
     private final JTextField flavorQuery = new JTextField(14);
 
+    /** Panel that displays the matching factory search results. */
     private final JPanel resultsPanel = new JPanel();
 
+    /** Label that displays search instructions and the number of results. */
     private final JLabel resultCount =
         Ui.smallLabel("Search for a candy factory.");
 
+    /**
+     * Constructs the CandySearchPanel and initializes its search
+     * fields, header, results area, and event listeners.
+     *
+     * @param c the game controller used to access game operations
+     */
     public CandySearchPanel(GameController c) {
         this.c = c;
 
@@ -90,6 +111,13 @@ public class CandySearchPanel extends JPanel {
         flavorQuery.addActionListener(e -> search());
     }
 
+    /**
+     * Creates a search field panel containing a label and text field.
+     *
+     * @param label the heading displayed above the text field
+     * @param field the text field used to enter a search query
+     * @return the panel containing the labeled search field
+     */
     private JPanel createSearchField(
         String label,
         JTextField field
@@ -112,6 +140,12 @@ public class CandySearchPanel extends JPanel {
         return panel;
     }
 
+    /**
+     * Searches for factories that produce candies matching the
+     * entered candy type and optional flavor.
+     * Updates the results panel with matching factories or an
+     * appropriate message when no matches are found.
+     */
     private void search() {
         resultsPanel.removeAll();
 
@@ -159,6 +193,16 @@ public class CandySearchPanel extends JPanel {
         resultsPanel.repaint();
     }
 
+    /**
+     * Creates a card displaying a factory's name, location,
+     * and available candy varieties matching the search criteria.
+     *
+     * @param factory the factory whose information will be displayed
+     * @param type the candy type used in the search
+     * @param flavor the candy flavor used in the search
+     * @return a panel containing the factory information and
+     *         matching candy varieties
+     */
     private JPanel createFactoryCard(
         Factory factory,
         String type,
@@ -253,6 +297,9 @@ public class CandySearchPanel extends JPanel {
         return card;
     }
 
+    /**
+     * Refreshes the panel while preserving the current search results.
+     */
     public void refresh() {
         // Search results remain available until a new search.
     }

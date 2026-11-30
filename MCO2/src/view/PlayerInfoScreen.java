@@ -8,11 +8,26 @@ import javax.swing.border.EmptyBorder;
 import controller.GameController;
 import model.Player;
 
+/**
+ * Displays the courier's profile and current adventure statistics.
+ * Shows the player's identity, experience, star rank, steps taken,
+ * inventory capacity, world size, current location, and movement abilities.
+ */
 class PlayerInfoScreen extends JPanel {
 
+    /** The game controller used to retrieve player and game information. */
     private final GameController c;
+
+    /** The panel that contains the courier's profile and statistics cards. */
     private final JPanel details = new JPanel();
 
+    /**
+     * Constructs the player information screen.
+     * Initializes the profile layout, header, and details container,
+     * then loads the current player information.
+     *
+     * @param c the game controller used to access game and player data
+     */
     PlayerInfoScreen(GameController c) {
         this.c = c;
 
@@ -40,6 +55,12 @@ class PlayerInfoScreen extends JPanel {
         refresh();
     }
 
+    /**
+     * Refreshes the courier profile and displayed statistics.
+     * Clears the existing details and retrieves the current player
+     * from the game. If no player exists, displays a placeholder message.
+     * Otherwise, updates the identity card and individual statistic cards.
+     */
     public void refresh() {
         details.removeAll();
 
@@ -131,6 +152,13 @@ class PlayerInfoScreen extends JPanel {
         details.repaint();
     }
 
+    /**
+     * Creates and adds a statistic card to the details panel.
+     * Each card displays a descriptive heading and its corresponding value.
+     *
+     * @param title the title describing the statistic
+     * @param value the value to display for the statistic
+     */
     private void addStat(
         String title,
         String value

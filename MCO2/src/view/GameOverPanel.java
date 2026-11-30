@@ -5,8 +5,25 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
+/**
+ * Represents the game over screen displayed after the player
+ * completes their Candy Courier adventure.
+ * Shows the completion message, game summary, and an option
+ * to return to the main menu.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class GameOverPanel extends JPanel {
 
+    /**
+     * Constructs the GameOverPanel with the specified game summary
+     * and return action.
+     * Initializes the completion screen and its graphical components.
+     *
+     * @param summary the summary of the completed adventure
+     * @param returnAction the action performed when returning to the menu
+     */
     public GameOverPanel(
         String summary,
         Runnable returnAction

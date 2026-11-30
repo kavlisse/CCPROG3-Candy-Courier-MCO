@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.*;
@@ -8,23 +9,44 @@ import javax.swing.border.EmptyBorder;
 import controller.GameController;
 import model.Candy;
 
+/**
+ * Displays and manages the player's candy inventory in Candy Courier.
+ * Shows collected candies, inventory capacity, and allows the player
+ * to select and discard multiple candy items.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class InventoryPanel extends JPanel {
 
+    /** The game controller used to access inventory operations. */
     private final GameController c;
 
+    /** Stores the displayed candy inventory items. */
     private final DefaultListModel<String> model =
         new DefaultListModel<>();
 
+    /** Displays the candy items currently stored in the inventory. */
     private final JList<String> list = new JList<>(model);
 
+    /** Displays the current number of candies and the inventory capacity. */
     private final JLabel countLabel = Ui.heading("0 / 0");
 
+    /** Displays the current selection status of the inventory list. */
     private final JLabel selectionStatus =
         Ui.smallLabel("Select candies to discard.");
 
+    /** Displays the player's current inventory capacity usage. */
     private final JProgressBar capacityBar =
         Ui.progressBar(0, 100);
 
+    /**
+     * Constructs the inventory panel and initializes its components.
+     * Sets up the inventory display, capacity indicator, candy selection,
+     * and discard button.
+     *
+     * @param c the game controller used to access inventory functionality
+     */
     public InventoryPanel(GameController c) {
         this.c = c;
 
@@ -143,6 +165,11 @@ public class InventoryPanel extends JPanel {
         refresh();
     }
 
+    /**
+     * Discards the candy items selected by the player.
+     * Requests confirmation before removing the selected candies
+     * and refreshes the inventory display after the operation.
+     */
     private void discardSelected() {
         int[] selected = list.getSelectedIndices();
 
@@ -176,6 +203,12 @@ public class InventoryPanel extends JPanel {
         refresh();
     }
 
+    /**
+     * Refreshes the inventory display using the player's current candies.
+     * Updates the candy list, inventory count, capacity progress bar,
+     * and selection status. Displays an empty inventory message when
+     * the player has no candies.
+     */
     public void refresh() {
         model.clear();
 

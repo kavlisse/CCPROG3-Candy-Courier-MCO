@@ -10,12 +10,19 @@ import javax.swing.*;
  */
 public class SettingsPanel extends JPanel {
 
+    /** The main application frame used to access settings and navigate between screens. */
     private final MainFrame frame;
+
+    /** Checkbox controlling whether factory and house data are loaded from Appendix text files. */
     private final JCheckBox appendixFileIO;
+
+    /** Checkbox controlling whether the Save and Continue feature is enabled. */
     private final JCheckBox saveContinue;
 
     /**
      * Constructs the settings screen.
+     * Initializes the optional feature checkboxes, descriptions, and action buttons.
+     * Loads the current settings from the main application frame.
      *
      * @param frame the main application frame
      */
@@ -115,7 +122,13 @@ public class SettingsPanel extends JPanel {
         add(card);
     }
 
-    /** Applies consistent styling to a setting checkbox. */
+    /**
+     * Applies consistent styling to a setting checkbox.
+     * Configures its background transparency, text appearance,
+     * alignment, and focus behavior.
+     *
+     * @param checkBox the checkbox whose appearance will be configured
+     */
     private void styleCheckBox(JCheckBox checkBox) {
         checkBox.setOpaque(false);
         checkBox.setForeground(Color.WHITE);
@@ -124,7 +137,12 @@ public class SettingsPanel extends JPanel {
         checkBox.setFocusPainted(false);
     }
 
-    /** Applies consistent styling to a setting description. */
+    /**
+     * Applies consistent styling to a setting description.
+     * Configures the label's text color, font, and alignment.
+     *
+     * @param label the label whose appearance will be configured
+     */
     private void styleDescription(JLabel label) {
         label.setForeground(new Color(190, 177, 198));
         label.setFont(new Font("Segoe UI", Font.PLAIN, 12));

@@ -6,12 +6,27 @@ import javax.swing.*;
 
 /**
  * Displays the main menu and links the player to the available screens.
+ * Provides navigation options for starting or continuing an adventure,
+ * viewing the leaderboard, accessing instructions and settings,
+ * and exiting the game.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
  */
 public class MainMenuPanel extends JPanel {
 
+    /** The main application frame used for screen navigation and game operations. */
     private final MainFrame frame;
+
+    /** The button used to continue a previously saved adventure. */
     private final JButton continueButton;
 
+    /**
+     * Constructs the main menu panel and initializes its components.
+     * Sets up the menu layout, navigation buttons, and background decoration.
+     *
+     * @param frame the main application frame used to navigate between screens
+     */
     public MainMenuPanel(MainFrame frame) {
         this.frame = frame;
 
@@ -119,7 +134,11 @@ public class MainMenuPanel extends JPanel {
         refreshButtons();
     }
 
-    /** Updates the visibility and availability of Continue Adventure. */
+    /**
+     * Updates the visibility and availability of the Continue Adventure button.
+     * Hides the button when Save and Continue is disabled and disables it
+     * when no saved adventure is available.
+     */
     public void refreshButtons() {
         continueButton.setVisible(frame.isSaveContinueEnabled());
         continueButton.setEnabled(frame.hasSavedGame());
@@ -127,6 +146,12 @@ public class MainMenuPanel extends JPanel {
         repaint();
     }
 
+    /**
+     * Paints decorative background shapes on the main menu.
+     * Uses antialiasing to render the circular decorations smoothly.
+     *
+     * @param g the Graphics context used for drawing the component
+     */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

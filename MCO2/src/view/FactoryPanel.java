@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.*;
@@ -9,10 +10,32 @@ import controller.GameController;
 import model.Factory;
 import model.Candy;
 
+/**
+ * Displays the contents of a candy factory and allows the player
+ * to select and collect multiple candies from its production grid.
+ * Also displays the player's current inventory capacity and
+ * updates the factory's production grid after collecting candies.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class FactoryPanel {
 
+    /**
+     * Private constructor to prevent the creation of FactoryPanel
+     * instances since this class only provides a static dialog method.
+     */
     private FactoryPanel() {}
 
+    /**
+     * Displays a dialog containing the factory's production grid.
+     * Allows the player to select available candies, collect them
+     * into their inventory, and view the remaining inventory capacity.
+     *
+     * @param parent the parent component used for positioning the dialog
+     * @param c the game controller used to access factory and inventory operations
+     * @param factory the factory whose production grid will be displayed
+     */
     public static void showDialog(
         Component parent,
         GameController c,
@@ -89,6 +112,12 @@ public class FactoryPanel {
         collectButton.setBorder(new EmptyBorder(10, 16, 10, 16));
         JButton closeButton = Ui.secondaryButton("CLOSE");
 
+        /**
+         * Updates the inventory status label with the current
+         * inventory count, capacity, and number of selected candies.
+         * Also enables or disables the collection button depending
+         * on whether any candies have been selected.
+         */
         Runnable updateStatus = () -> {
             int inventoryCount =
                 c.getInventoryController().getCandyCount();
@@ -257,6 +286,12 @@ public class FactoryPanel {
         footer.add(actions, BorderLayout.SOUTH);
         root.add(footer, BorderLayout.SOUTH);
 
+        /**
+         * Collects all selected candies from the factory,
+         * updates the production grid, resets the selections,
+         * and displays the collection results and remaining
+         * inventory capacity.
+         */
         collectButton.addActionListener(e -> {
             ArrayList<int[]> positions = new ArrayList<>();
 

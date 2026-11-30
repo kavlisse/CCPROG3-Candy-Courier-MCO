@@ -11,18 +11,46 @@ import javax.swing.table.DefaultTableModel;
 import controller.LeaderboardController;
 import model.PlayerRecord;
 
+/**
+ * Displays the leaderboard rankings of players in Candy Courier.
+ * Presents player records in a table containing their rank, name,
+ * star rank, days spent, and total steps.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class LeaderboardPanel extends JPanel {
 
+    /** The controller responsible for loading and retrieving leaderboard records. */
     private final LeaderboardController controller;
+
+    /** The table model that stores the leaderboard data displayed in the table. */
     private final DefaultTableModel model;
 
+    /** Displays the current status of the leaderboard. */
     private final JLabel status =
         Ui.smallLabel("Loading courier rankings...");
 
+    /**
+     * Constructs the leaderboard panel using the specified controller.
+     * Initializes the panel without a back button.
+     *
+     * @param controller the controller used to manage leaderboard records
+     */
     public LeaderboardPanel(LeaderboardController controller) {
         this(controller, null);
     }
 
+    /**
+     * Constructs the leaderboard panel and initializes its table,
+     * header, footer, and navigation buttons.
+     * Loads and displays the current leaderboard records.
+     *
+     * @param controller the controller used to manage leaderboard records
+     * @param onBack the action executed when the back button is clicked,
+     *               or null if no back button should be displayed
+     * @throws IllegalArgumentException if the supplied controller is null
+     */
     public LeaderboardPanel(
         LeaderboardController controller,
         Runnable onBack
@@ -224,6 +252,11 @@ public class LeaderboardPanel extends JPanel {
         refreshLeaderboard();
     }
 
+    /**
+     * Reloads the leaderboard records from the controller.
+     * Clears the existing table entries, adds the updated player rankings,
+     * and updates the status label based on the number of available records.
+     */
     public void refreshLeaderboard() {
 
         controller.loadLeaderboard();

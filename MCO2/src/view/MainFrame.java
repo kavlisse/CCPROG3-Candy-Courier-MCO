@@ -11,24 +11,57 @@ import model.*;
 import persistence.LeaderboardFileHandler;
 import persistence.SettingsFileHandler;
 
+/**
+ * Represents the main application window of Candy Courier.
+ * Manages the application's screens, navigation, game sessions,
+ * settings, saved adventures, leaderboard, and application exit process.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class MainFrame extends JFrame {
 
+    /** Manages the layout and navigation between application screens. */
     private final CardLayout cards = new CardLayout();
+
+    /** Root panel containing all application screens. */
     private final JPanel root = new JPanel(cards);
 
+    /** Controls the main game logic and session operations. */
     private final GameController controller;
+
+    /** Displays the active gameplay screen. */
     private final GamePanel gameplay;
+
+    /** Displays the player leaderboard. */
     private final LeaderboardPanel leaderboard;
+
+    /** Displays the main menu screen. */
     private final MainMenuPanel menu;
+
+    /** Displays the application settings screen. */
     private final SettingsPanel settingsPanel;
+
+    /** Displays the available saved adventures. */
     private final SaveSelectionPanel saveSelection;
 
+    /** Stores the application's current settings. */
     private final AppSettings settings;
+
+    /** Handles loading and saving application settings. */
     private final SettingsFileHandler settingsFileHandler;
 
+    /** Displays the gameplay instructions. */
     private final HowToPlayPanel howToPlay;
+
+    /** Stores the player name temporarily before starting an adventure. */
     private String pendingPlayerName;
 
+    /**
+     * Constructs the main application window.
+     * Initializes the controllers, panels, settings, window properties,
+     * and navigation components before displaying the main menu.
+     */
     public MainFrame() {
         super("Candy Courier");
 
@@ -89,14 +122,29 @@ public class MainFrame extends JFrame {
         showMenu();
     }
 
+    /**
+     * Returns the game controller used by the application.
+     *
+     * @return the current GameController instance
+     */
     public GameController getController() {
         return controller;
     }
 
+    /**
+     * Returns the application's current settings.
+     *
+     * @return the current AppSettings instance
+     */
     public AppSettings getSettings() {
         return settings;
     }
 
+    /**
+     * Checks whether the Save and Continue feature is enabled.
+     *
+     * @return true if Save and Continue is enabled, false otherwise
+     */
     public boolean isSaveContinueEnabled() {
         return settings.isSaveContinueEnabled();
     }
@@ -105,28 +153,47 @@ public class MainFrame extends JFrame {
     // NAVIGATION
     // ==========================================
 
+    /**
+     * Displays the main menu and refreshes its available buttons.
+     */
     public void showMenu() {
         menu.refreshButtons();
         cards.show(root, "menu");
     }
 
+    /**
+     * Refreshes the buttons displayed on the main menu.
+     */
     public void refreshMenuButtons() {
         menu.refreshButtons();
     }
 
+    /**
+     * Displays the player setup screen.
+     */
     public void showSetup() {
         cards.show(root, "setup");
     }
 
+    /**
+     * Displays the application settings screen.
+     */
     public void showSettings() {
         cards.show(root, "settings");
     }
 
+    /**
+     * Refreshes and displays the leaderboard screen.
+     */
     public void showLeaderboard() {
         leaderboard.refreshLeaderboard();
         cards.show(root, "leaderboard");
     }
 
+    /**
+     * Displays the saved adventure selection screen.
+     * Prevents access when the Save and Continue feature is disabled.
+     */
     public void showSaveSelection() {
         if (!settings.isSaveContinueEnabled()) {
             Ui.message(this,
@@ -142,6 +209,13 @@ public class MainFrame extends JFrame {
     // SETTINGS
     // ==========================================
 
+    /**
+     * Updates the application's settings and saves the changes.
+     * Refreshes the main menu buttons and gameplay settings afterward.
+     *
+     * @param useAppendixFiles whether Appendix E file input/output is enabled
+     * @param enableSaveContinue whether the Save and Continue feature is enabled
+     */
     public void updateSettings(
         boolean useAppendixFiles,
         boolean enableSaveContinue
@@ -159,6 +233,10 @@ public class MainFrame extends JFrame {
         gameplay.refreshOptionalFeatureSettings();
     }
 
+    /**
+     * Displays the visual notes retrieved from Appendix E.
+     * Presents the notes in a scrollable text area that cannot be edited.
+     */
     public void showAppendixEVisualNotes() {
         String notes = controller.getAppendixEVisualNotes();
 
@@ -185,6 +263,13 @@ public class MainFrame extends JFrame {
     // START NEW ADVENTURE
     // ==========================================
 
+    /**
+     * Starts a new adventure for the specified player.
+     * Checks whether an existing saved adventure needs to be replaced,
+     * initializes the game, and displays the gameplay screen.
+     *
+     * @param name the name of the player starting the adventure
+     */
     public void startGame(String name) {
 
         boolean overwrite = false;
@@ -235,6 +320,13 @@ public class MainFrame extends JFrame {
     // CONTINUE SAVED ADVENTURE
     // ==========================================
 
+    /**
+     * Loads and continues an existing saved adventure.
+     * Checks whether saving is enabled, loads the player's saved data,
+     * and displays the gameplay screen if loading is successful.
+     *
+     * @param playerName the name associated with the saved adventure
+     */
     public void continueGame(String playerName) {
 
         if (!settings.isSaveContinueEnabled()) {
@@ -258,10 +350,21 @@ public class MainFrame extends JFrame {
     }
 
     // Opens the save selection screen.
+
+    /**
+     * Opens the saved adventure selection screen.
+     * Allows the player to choose an adventure to continue.
+     */
     public void continueGame() {
         showSaveSelection();
     }
 
+    /**
+     * Checks whether a saved adventure is available.
+     *
+     * @return true if Save and Continue is enabled and a saved adventure
+     *         exists, false otherwise
+     */
     public boolean hasSavedGame() {
         return settings.isSaveContinueEnabled()
             && controller.hasSavedGame();
@@ -271,6 +374,12 @@ public class MainFrame extends JFrame {
     // QUIT ADVENTURE
     // ==========================================
 
+    /**
+     * Ends the current adventure after player confirmation.
+     * Records the player's current statistics in the leaderboard,
+     * removes the saved adventure, resets the session, and returns
+     * to the main menu.
+     */
     public void quitAdventure() {
 
         if (controller.getGame().getPlayer() == null
@@ -329,15 +438,31 @@ public class MainFrame extends JFrame {
     // GENERAL
     // ==========================================
 
+    /**
+     * Displays a message dialog containing the specified message.
+     *
+     * @param message the message to display
+     */
     public void showMessage(String message) {
         Ui.message(this, message);
     }
 
+    /**
+     * Initiates the application exit process.
+     * Delegates the closing operation to closeApplication().
+     */
     public void exitApplication() {
         closeApplication();
     }
 
 
+    /**
+     * Handles the application closing process.
+     * Checks whether an adventure is active and presents the appropriate
+     * exit options based on whether Save and Continue is enabled.
+     * Allows the player to save and exit, exit without saving,
+     * or continue playing.
+     */
     private void closeApplication() {
 
         boolean activeGame =
@@ -423,18 +548,36 @@ public class MainFrame extends JFrame {
     // HOW TO PLAY
     // ==========================================
 
+    /**
+     * Displays the How To Play screen before starting an adventure.
+     * Temporarily stores the player's name so it can be used after
+     * the player finishes viewing the instructions.
+     *
+     * @param playerName the name of the player starting a new adventure
+     */
     public void showHowToPlay(String playerName) {
         pendingPlayerName = playerName;
         cards.show(root, "howToPlay");
     }
 
     // Opens the instructions from the main menu.
+
+    /**
+     * Displays the How To Play screen when accessed from the main menu.
+     * Clears any previously stored player name.
+     */
     public void showHowToPlay() {
         pendingPlayerName = null;
         cards.show(root, "howToPlay");
     }
 
     // Called when the player clicks LET'S PLAY.
+
+    /**
+     * Handles the player's action after viewing the instructions.
+     * Starts a new adventure if a player name is pending;
+     * otherwise, returns to the main menu.
+     */
     public void startAdventureAfterInstructions() {
 
         if (pendingPlayerName != null) {
@@ -447,6 +590,13 @@ public class MainFrame extends JFrame {
     }
 
     // Handles the BACK button.
+
+    /**
+     * Handles navigation when the player clicks the BACK button
+     * on the How To Play screen.
+     * Returns to the player setup screen if a player name is pending;
+     * otherwise, returns to the main menu.
+     */
     public void backFromHowToPlay() {
 
         if (pendingPlayerName != null) {

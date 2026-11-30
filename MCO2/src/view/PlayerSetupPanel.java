@@ -4,8 +4,20 @@ package view;
 import java.awt.*;
 import javax.swing.*;
 
+/**
+ * Displays the player setup screen where the player creates their courier.
+ * Allows the player to enter a character name before proceeding
+ * to the How to Play instructions.
+ */
 public class PlayerSetupPanel extends JPanel {
 
+    /**
+     * Constructs the player setup panel and initializes its components.
+     * Creates the character introduction, name input field, and navigation
+     * buttons for starting the adventure or returning to the main menu.
+     *
+     * @param frame the main application frame used for screen navigation
+     */
     public PlayerSetupPanel(MainFrame frame) {
         setLayout(new GridBagLayout());
         setBackground(Ui.BACKGROUND);

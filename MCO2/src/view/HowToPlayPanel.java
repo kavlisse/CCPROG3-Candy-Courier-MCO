@@ -4,16 +4,33 @@ package view;
 import java.awt.*;
 import javax.swing.*;
 
+/**
+ * Displays the instructions and basic gameplay guide for Candy Courier.
+ * Explains the movement controls, location interactions, delivery orders,
+ * adventure management, and progress-saving features.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class HowToPlayPanel extends JPanel {
 
+    /** The main application frame used for navigation between screens. */
     private final MainFrame frame;
 
+    /** Background color used for the instruction cards. */
     private static final Color CARD =
         new Color(48, 35, 57);
 
+    /** Muted text color used for subtitles and descriptions. */
     private static final Color MUTED =
         new Color(205, 190, 210);
 
+    /**
+     * Constructs the How To Play panel and displays the game instructions.
+     *
+     * @param frame the main application frame used to start the adventure
+     *              or return to the previous screen
+     */
     public HowToPlayPanel(MainFrame frame) {
 
         this.frame = frame;
@@ -130,6 +147,15 @@ public class HowToPlayPanel extends JPanel {
         add(scroll);
     }
 
+    /**
+     * Creates an instruction card containing a step number, heading,
+     * and description.
+     *
+     * @param number the displayed instruction number
+     * @param heading the title of the instruction
+     * @param description the explanation of the gameplay instruction
+     * @return a JPanel containing the formatted instruction card
+     */
     private JPanel createInstruction(
         String number,
         String heading,

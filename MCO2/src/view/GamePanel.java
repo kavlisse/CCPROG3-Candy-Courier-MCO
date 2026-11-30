@@ -8,29 +8,64 @@ import javax.swing.*;
 import controller.GameController;
 import model.*;
 
+/**
+ * Represents the main gameplay interface of the Candy Courier game.
+ * Manages the game's content panels, player information, navigation,
+ * keyboard controls, movement, and interactions with world locations.
+ *
+ * @author Katelyn and Shaira
+ * @version 1.1
+ */
 public class GamePanel extends JPanel {
 
+    /** The main application frame used for screen navigation and game management. */
     private final MainFrame frame;
+
+    /** The game controller used to manage gameplay operations. */
     private final GameController controller;
 
+    /** Manages the different content screens displayed in the game panel. */
     private final CardLayout contentCards = new CardLayout();
+
+    /** Container that holds the different gameplay screens. */
     private final JPanel content = new JPanel(contentCards);
 
+    /** Panel that displays the player's current information. */
     private final PlayerInfoPanel playerInfo =
         new PlayerInfoPanel();
 
+    /** Panel that displays the game world and its locations. */
     private final WorldPanel worldPanel;
 
+    /** Panel that displays the player's collected candies. */
     private final InventoryPanel inventoryPanel;
+
+    /** Panel that displays the player's delivery orders. */
     private final OrdersPanel ordersPanel;
+
+    /** Panel that allows the player to search for candy factories. */
     private final CandySearchPanel searchPanel;
+
+    /** Panel that displays the player's profile information. */
     private final PlayerInfoScreen profilePanel;
 
+    /** Sidebar used to navigate between gameplay screens. */
     private final SidebarPanel sidebar;
+
+    /** Label that displays gameplay messages and status updates. */
     private final JLabel status = new JLabel("Explore the world!");
 
+    /** Button used to save the player's current game progress. */
     private JButton saveButton;
 
+    /**
+     * Constructs the GamePanel and initializes the gameplay interface.
+     * Creates and organizes the different panels, navigation components,
+     * bottom bar, and keyboard controls.
+     *
+     * @param frame the main application frame
+     * @param controller the game controller used to manage gameplay
+     */
     public GamePanel(MainFrame frame, GameController controller) {
 
         this.frame = frame;
@@ -67,6 +102,12 @@ public class GamePanel extends JPanel {
     // BOTTOM BAR
     // ==========================================
 
+    /**
+     * Creates the bottom bar containing the gameplay status,
+     * save game button, and quit adventure button.
+     *
+     * @return the configured bottom bar panel
+     */
     private JPanel createBottomBar() {
 
         JPanel bottom = new JPanel(new BorderLayout());
@@ -144,6 +185,11 @@ public class GamePanel extends JPanel {
     // KEYBOARD CONTROLS
     // ==========================================
 
+    /**
+     * Installs keyboard controls for player movement and interaction.
+     * Maps the WASD keys and arrow keys to movement directions,
+     * and maps the Space and Enter keys to location interactions.
+     */
     private void installKeys() {
 
         InputMap input = getInputMap(
@@ -184,6 +230,15 @@ public class GamePanel extends JPanel {
         });
     }
 
+    /**
+     * Binds a keyboard key to a specific player movement action.
+     *
+     * @param input the input map that stores keyboard key mappings
+     * @param actions the action map that stores the corresponding actions
+     * @param key the keyboard key code to be assigned
+     * @param name the identifier used for the key mapping
+     * @param direction the movement direction associated with the key
+     */
     private void bind(
         InputMap input,
         ActionMap actions,
@@ -206,6 +261,13 @@ public class GamePanel extends JPanel {
     // MOVEMENT
     // ==========================================
 
+    /**
+     * Moves the player in the specified direction if the movement
+     * is allowed. Updates the player's sprite direction, gameplay
+     * status message, and displayed panels after a successful move.
+     *
+     * @param direction the direction in which the player will move
+     */
     private void move(String direction) {
 
         if (controller.movePlayer(direction)) {
@@ -229,6 +291,11 @@ public class GamePanel extends JPanel {
     // REFRESH
     // ==========================================
 
+    /**
+     * Updates the visibility of the Save Game button based on
+     * the current Save and Continue setting.
+     * Revalidates and repaints the panel after the update.
+     */
     public void refreshOptionalFeatureSettings() {
 
         if (saveButton != null) {
@@ -238,6 +305,10 @@ public class GamePanel extends JPanel {
         }
     }
 
+    /**
+     * Refreshes the player's information and all gameplay panels
+     * to display the latest game state.
+     */
     public void refreshAll() {
 
         Player p = controller.getGame().getPlayer();
@@ -258,6 +329,10 @@ public class GamePanel extends JPanel {
     // CONTENT NAVIGATION
     // ==========================================
 
+    /**
+     * Displays the world map screen and updates the active sidebar item
+     * and gameplay status message.
+     */
     public void showWorld() {
         worldPanel.refresh();
         contentCards.show(content, "world");
@@ -265,6 +340,10 @@ public class GamePanel extends JPanel {
         status.setText("Explore the world!");
     }
 
+    /**
+     * Displays the inventory screen and updates the active sidebar item
+     * and gameplay status message.
+     */
     public void showInventory() {
         inventoryPanel.refresh();
         contentCards.show(content, "inventory");
@@ -272,6 +351,10 @@ public class GamePanel extends JPanel {
         status.setText("Manage your collected candies.");
     }
 
+    /**
+     * Displays the orders screen and updates the active sidebar item
+     * and gameplay status message.
+     */
     public void showOrders() {
         ordersPanel.refresh();
         contentCards.show(content, "orders");
@@ -279,6 +362,10 @@ public class GamePanel extends JPanel {
         status.setText("Check your delivery quests.");
     }
 
+    /**
+     * Displays the candy factory search screen and updates
+     * the active sidebar item and gameplay status message.
+     */
     public void showSearch() {
         searchPanel.refresh();
         contentCards.show(content, "search");
@@ -286,6 +373,10 @@ public class GamePanel extends JPanel {
         status.setText("Discover candy-producing factories.");
     }
 
+    /**
+     * Displays the player's profile screen and updates
+     * the active sidebar item and gameplay status message.
+     */
     public void showProfile() {
         profilePanel.refresh();
         contentCards.show(content, "profile");
@@ -297,6 +388,11 @@ public class GamePanel extends JPanel {
     // RETURN TO MENU
     // ==========================================
 
+    /**
+     * Prompts the player to confirm returning to the main menu.
+     * Displays a confirmation message based on whether Save and
+     * Continue is enabled. Ends the current game session if confirmed.
+     */
     public void returnToMenu() {
 
         boolean confirmed = Ui.confirm(
@@ -324,6 +420,13 @@ public class GamePanel extends JPanel {
     // INTERACTIONS
     // ==========================================
 
+    /**
+     * Handles the player's interaction with the building
+     * at their current world location.
+     * Opens the corresponding dialog for factories, houses,
+     * or the player's home, and refreshes the gameplay panels
+     * when necessary.
+     */
     public void interactCurrentLocation() {
 
         Building b = controller.getCurrentBuilding();

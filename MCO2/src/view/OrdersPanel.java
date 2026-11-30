@@ -9,11 +9,26 @@ import controller.GameController;
 import model.Candy;
 import model.House;
 
+/**
+ * Displays the delivery orders available to the player.
+ * Shows each house's delivery requirements, required player level,
+ * candy collection progress, completion status, and experience reward.
+ */
 public class OrdersPanel extends JPanel {
 
+    /** The game controller used to retrieve house and order information. */
     private final GameController c;
+
+    /** The container that holds the individual delivery order cards. */
     private final JPanel ordersContainer = new JPanel();
 
+    /**
+     * Constructs the orders panel and initializes its layout and components.
+     * Creates a scrollable area for displaying the available delivery orders
+     * and loads the current orders.
+     *
+     * @param c the game controller used to access house and order data
+     */
     public OrdersPanel(GameController c) {
         this.c = c;
 
@@ -54,6 +69,11 @@ public class OrdersPanel extends JPanel {
         refresh();
     }
 
+    /**
+     * Refreshes the delivery order list.
+     * Removes the existing order cards and recreates them using
+     * the latest house information retrieved from the game controller.
+     */
     public void refresh() {
         ordersContainer.removeAll();
 
@@ -66,6 +86,15 @@ public class OrdersPanel extends JPanel {
         ordersContainer.repaint();
     }
 
+    /**
+     * Creates a visual card containing the details of a specific delivery order.
+     * Displays the house name, delivery status, required player level,
+     * required candies and quantities, collected candy progress,
+     * and experience points earned upon completion.
+     *
+     * @param house the house whose delivery order information will be displayed
+     * @return a JPanel containing the formatted delivery order card
+     */
     private JPanel createOrderCard(House house) {
         boolean delivered = house.isDelivered();
 
