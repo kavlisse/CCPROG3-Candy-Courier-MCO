@@ -94,7 +94,7 @@ class PlayerInfoScreen extends JPanel {
             name.setForeground(Color.WHITE);
 
             JLabel rank = new JLabel(
-                "STAR RANK  " + p.getStarRank()
+                p.getStarRank() + "-STAR"
             );
             rank.setFont(new Font(
                 "Segoe UI", Font.BOLD, 11
@@ -146,6 +146,11 @@ class PlayerInfoScreen extends JPanel {
                 p.canMoveDiagonally()
                 ? "Unlocked"
                 : "Locked");
+
+            // DAY NUMBER
+            addStat("DAY NUMBER",
+                "Day " + c.getGame().getDayNum());
+
         }
 
         details.revalidate();

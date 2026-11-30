@@ -100,7 +100,9 @@ public class OrdersPanel extends JPanel {
 
         JPanel card = Ui.card();
         card.setLayout(new BorderLayout(14, 14));
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 280));
+        card.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE)
+        );
 
         // HEADER
         JPanel header = new JPanel(new BorderLayout());
@@ -114,11 +116,18 @@ public class OrdersPanel extends JPanel {
 
         JLabel name = Ui.heading(house.getName());
 
+        JLabel location = Ui.smallLabel(
+            "ROW " + (house.getRow() + 1)
+            + "  •  COLUMN " + (house.getColumn() + 1)
+        );
+
         JLabel description = Ui.smallLabel(
             "CANDY DELIVERY REQUEST"
         );
 
         titleGroup.add(name);
+        titleGroup.add(Box.createVerticalStrut(5));
+        titleGroup.add(location);
         titleGroup.add(Box.createVerticalStrut(4));
         titleGroup.add(description);
 
@@ -195,6 +204,8 @@ public class OrdersPanel extends JPanel {
 
             JLabel candy = Ui.label(
                 candies[i].getCandyType()
+                + " - "
+                + candies[i].getCandyFlavor()
             );
 
             JLabel quantity = Ui.label(

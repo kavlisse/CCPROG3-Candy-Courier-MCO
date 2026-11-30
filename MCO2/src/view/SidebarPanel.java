@@ -9,7 +9,7 @@ import javax.swing.*;
 /**
  * Displays the game's sidebar navigation menu.
  * Provides buttons for accessing the world, inventory, delivery orders,
- * factory search, player profile, and main menu screens.
+ * candy search, player profile, and main menu screens.
  * Highlights the currently selected navigation option.
  */
 public class SidebarPanel extends JPanel {
@@ -17,6 +17,17 @@ public class SidebarPanel extends JPanel {
     /** Stores the navigation buttons using their labels as keys. */
     private final Map<String, JButton> buttons =
         new LinkedHashMap<>();
+
+    /** Panel containing the game's navigation buttons. */
+    private final JPanel navigationPanel =
+        new JPanel(new GridLayout(6, 1, 0, 9));
+
+    /** Button used to exit or return to Travel mode. */
+    private final JButton travelButton =
+        new JButton("EXIT TRAVEL");
+
+    /** Tracks whether the player is currently in Travel mode. */
+    private boolean travelMode = true;
 
     /**
      * Constructs the sidebar navigation panel.
@@ -26,20 +37,52 @@ public class SidebarPanel extends JPanel {
      * @param game the game panel that provides the navigation actions
      */
     public SidebarPanel(GamePanel game) {
-        setLayout(new GridLayout(6, 1, 0, 9));
+        setLayout(new BorderLayout(0, 12));
         setBackground(Ui.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(
             14, 12, 14, 12
         ));
 
+        navigationPanel.setOpaque(false);
+
         addNav("WORLD", "✦", game::showWorld);
         addNav("INVENTORY", "▦", game::showInventory);
         addNav("ORDERS", "▤", game::showOrders);
-        addNav("FIND FACTORIES", "⌕", game::showSearch);
+        addNav("SEARCH CANDIES", "⌕", game::showSearch);
         addNav("PROFILE", "◎", game::showProfile);
         addNav("MAIN MENU", "←", game::returnToMenu);
 
+        // Configure the Travel mode button.
+        travelButton.setFont(new Font(
+            "Segoe UI", Font.BOLD, 10
+        ));
+        travelButton.setForeground(Color.WHITE);
+        travelButton.setBackground(Ui.BERRY);
+        travelButton.setOpaque(true);
+        travelButton.setFocusPainted(false);
+        travelButton.setBorder(BorderFactory.createEmptyBorder(
+            8, 10, 8, 10
+        ));
+        travelButton.setCursor(Cursor.getPredefinedCursor(
+            Cursor.HAND_CURSOR
+        ));
+
+        // Switches between Travel mode and the navigation menu.
+        travelButton.addActionListener(e -> {
+            if (travelMode) {
+                game.exitTravelMode();
+            } else {
+                game.returnToTravelMode();
+            }
+        });
+
+        add(travelButton, BorderLayout.NORTH);
+        add(navigationPanel, BorderLayout.CENTER);
+
         setActive("WORLD");
+
+        // Initially hides the navigation options during Travel mode.
+        setTravelMode(true);
     }
 
     /**
@@ -87,7 +130,35 @@ public class SidebarPanel extends JPanel {
         });
 
         buttons.put(label, button);
-        add(button);
+        navigationPanel.add(button);
+    }
+
+    /**
+     * Updates the sidebar according to the current game mode.
+     * Hides the navigation options during Travel mode and displays
+     * them when the player exits Travel mode.
+     * Also updates the Travel mode button's label.
+     *
+     * @param travelMode true if the player is in Travel mode;
+     *                   false if the navigation menu is displayed
+     */
+    public void setTravelMode(boolean travelMode) {
+        this.travelMode = travelMode;
+
+        navigationPanel.setVisible(!travelMode);
+
+        travelButton.setText(
+            travelMode ? "EXIT TRAVEL" : "RETURN TO TRAVEL"
+        );
+
+        setPreferredSize(
+            travelMode
+                ? new Dimension(145, 0)
+                : new Dimension(220, 0)
+        );
+
+        revalidate();
+        repaint();
     }
 
     /**

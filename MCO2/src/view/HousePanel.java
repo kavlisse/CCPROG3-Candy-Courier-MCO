@@ -39,7 +39,15 @@ public class HousePanel {
         House house
     ) {
         if (house.isDelivered()) {
-            Ui.message(parent, "This delivery quest is already complete.");
+            return;
+        }
+
+        if (!c.getHouseController().hasEnoughCandy(house)) {
+            Ui.message(
+                parent,
+                "You do not have enough candies to complete "
+                + house.getName() + "'s order yet."
+            );
             return;
         }
 

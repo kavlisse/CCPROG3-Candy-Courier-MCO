@@ -58,6 +58,9 @@ public class GamePanel extends JPanel {
     /** Button used to save the player's current game progress. */
     private JButton saveButton;
 
+    /** Tracks whether the player is currently in Travel mode. */
+    private boolean travelMode = true;
+
     /**
      * Constructs the GamePanel and initializes the gameplay interface.
      * Creates and organizes the different panels, navigation components,
@@ -210,24 +213,35 @@ public class GamePanel extends JPanel {
         bind(input, actions, KeyEvent.VK_RIGHT, "right", "right");
         bind(input, actions, KeyEvent.VK_D, "d", "right");
 
-        // SPACE AND ENTER TO INTERACT
+        // SPACE AND ENTER TO INTERACT.
+        // A KeyEventDispatcher handles these keys before focused buttons
+        // can consume them for their own default Space/Enter actions.
+        KeyboardFocusManager.getCurrentKeyboardFocusManager()
+            .addKeyEventDispatcher(event -> {
+                if (event.getID() != KeyEvent.KEY_PRESSED
+                        || !worldPanel.isShowing()) {
+                    return false;
+                }
 
-        input.put(
-            KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0),
-            "interact"
-        );
+                Component focusOwner =
+                    KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                        .getFocusOwner();
 
-        input.put(
-            KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0),
-            "interact"
-        );
+                if (focusOwner == null
+                        || !SwingUtilities.isDescendingFrom(focusOwner, this)) {
+                    return false;
+                }
 
-        actions.put("interact", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                interactCurrentLocation();
-            }
-        });
+                int key = event.getKeyCode();
+
+                if (key == KeyEvent.VK_SPACE
+                        || key == KeyEvent.VK_ENTER) {
+                    interactCurrentLocation();
+                    return true;
+                }
+
+                return false;
+            });
     }
 
     /**
@@ -269,6 +283,10 @@ public class GamePanel extends JPanel {
      * @param direction the direction in which the player will move
      */
     private void move(String direction) {
+
+        if (!travelMode) {
+            return;
+        }
 
         if (controller.movePlayer(direction)) {
 
@@ -369,7 +387,7 @@ public class GamePanel extends JPanel {
     public void showSearch() {
         searchPanel.refresh();
         contentCards.show(content, "search");
-        sidebar.setActive("FIND FACTORIES");
+        sidebar.setActive("SEARCH CANDIES");
         status.setText("Discover candy-producing factories.");
     }
 
@@ -383,61 +401,152 @@ public class GamePanel extends JPanel {
         sidebar.setActive("PROFILE");
         status.setText("Your courier profile.");
     }
+
+
+    /**
+     * Exits Travel mode and displays the navigation menu.
+     * Player movement and world interactions are disabled
+     * until Travel mode is resumed.
+     */
+    public void exitTravelMode() {
+        travelMode = false;
+        sidebar.setTravelMode(false);
+        revalidate();
+        repaint();
+    }
+
+    /**
+     * Returns to Travel mode and displays the world screen.
+     * The player's current world position is preserved.
+     */
+    public void returnToTravelMode() {
+        travelMode = true;
+        showWorld();
+        sidebar.setTravelMode(true);
+        revalidate();
+        repaint();
+    }
+
 /**
  * Displays the congratulations dialog after the player
  * reaches the maximum star rank and completes all deliveries.
  * Shows the player's final adventure statistics.
  * Returns the player to the main menu after confirmation.
  */
-private void showCompletionDialog() {
 
-    Player player = controller.getGame().getPlayer();
+/**
+ * Displays the congratulations dialog after the player
+ * reaches the maximum star rank and completes all deliveries.
+ * Shows the player's final adventure statistics.
+ * Returns the player to the main menu after confirmation.
+ */
+    private void showCompletionDialog() {
 
-    if (player == null) {
-        return;
+        Player player = controller.getGame().getPlayer();
+
+        if (player == null) {
+            return;
+        }
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(Ui.CREAM);
+        panel.setBorder(BorderFactory.createEmptyBorder(
+            20, 25, 20, 25
+        ));
+
+        JLabel title = new JLabel("CONGRATULATIONS!");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 25));
+        title.setForeground(Ui.BERRY);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel subtitle = new JLabel(
+            "You have completed Candy Courier!"
+        );
+        subtitle.setFont(Ui.SMALL);
+        subtitle.setForeground(Ui.DARK);
+        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        panel.add(title);
+        panel.add(Box.createVerticalStrut(8));
+        panel.add(subtitle);
+        panel.add(Box.createVerticalStrut(25));
+
+        addFinalStat(panel, "PLAYER NAME", player.getName());
+
+        addFinalStat(panel, "TOTAL XP",
+            player.getTotalXP() + " XP");
+
+        addFinalStat(panel, "XP TO NEXT RANK",
+            player.getStarRank() == 5
+                ? "Maximum rank reached!"
+                : String.valueOf(player.getXPNeededForNextRank()));
+
+        addFinalStat(panel, "STAR RANK",
+            player.getStarRank() + " Stars");
+
+        addFinalStat(panel, "TOTAL STEPS",
+            String.valueOf(player.getTotalSteps()));
+
+        addFinalStat(panel, "DAYS SPENT",
+            String.valueOf(controller.getGame().getDayNum()));
+
+        JOptionPane.showMessageDialog(
+            frame,
+            panel,
+            "Adventure Completed",
+            JOptionPane.INFORMATION_MESSAGE
+        );
+
+        frame.finishCompletedAdventure();
     }
 
-    JPanel panel = new JPanel();
-    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-    panel.setBackground(Ui.CREAM);
-    panel.setBorder(BorderFactory.createEmptyBorder(
-        20, 25, 20, 25
-    ));
 
-    JLabel title = new JLabel("CONGRATULATIONS!");
-    title.setFont(new Font("Segoe UI", Font.BOLD, 25));
-    title.setForeground(Ui.BERRY);
-    title.setAlignmentX(Component.CENTER_ALIGNMENT);
+    /**
+     * Displays the player's final statistics before
+     * officially quitting the current adventure.
+     */
+    public void showQuitStatsDialog() {
 
-    JLabel subtitle = new JLabel(
-        "You have completed Candy Courier!"
-    );
-    subtitle.setFont(Ui.SMALL);
-    subtitle.setForeground(Ui.DARK);
-    subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+        Player player = controller.getGame().getPlayer();
 
-    panel.add(title);
-    panel.add(Box.createVerticalStrut(8));
-    panel.add(subtitle);
-    panel.add(Box.createVerticalStrut(25));
+        if (player == null) {
+            return;
+        }
 
-    addFinalStat(panel, "PLAYER NAME", player.getName());
-    addFinalStat(panel, "STAR RANK",
-        player.getStarRank() + " Stars");
-    addFinalStat(panel, "DAYS SPENT",
-        String.valueOf(controller.getGame().getDayNum()));
-    addFinalStat(panel, "TOTAL STEPS",
-        String.valueOf(player.getTotalSteps()));
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(Ui.CREAM);
+        panel.setBorder(BorderFactory.createEmptyBorder(
+            20, 25, 20, 25
+        ));
 
-    JOptionPane.showMessageDialog(
-        frame,
-        panel,
-        "Adventure Completed",
-        JOptionPane.INFORMATION_MESSAGE
-    );
+        addFinalStat(panel, "PLAYER NAME", player.getName());
 
-    frame.finishCompletedAdventure();
-}
+        addFinalStat(panel, "TOTAL XP",
+            player.getTotalXP() + " XP");
+
+        addFinalStat(panel, "XP TO NEXT RANK",
+            player.getStarRank() == 5
+                ? "Maximum rank reached!"
+                : String.valueOf(player.getXPNeededForNextRank()));
+
+        addFinalStat(panel, "STAR RANK",
+            player.getStarRank() + " Stars");
+
+        addFinalStat(panel, "TOTAL STEPS",
+            String.valueOf(player.getTotalSteps()));
+
+        addFinalStat(panel, "DAY NUMBER",
+            String.valueOf(controller.getGame().getDayNum()));
+
+        JOptionPane.showMessageDialog(
+            frame,
+            panel,
+            "PLAYER STATISTICS",
+            JOptionPane.INFORMATION_MESSAGE
+        );
+    }
 
     /**
      * Adds a labeled statistic to the final completion dialog.
@@ -512,16 +621,60 @@ private void showCompletionDialog() {
      */
     public void interactCurrentLocation() {
 
+        if (!travelMode) {
+            return;
+        }
+
         Building b = controller.getCurrentBuilding();
 
         if (b instanceof Factory) {
 
-            FactoryPanel.showDialog(
+            Factory factory = (Factory) b;
+
+            boolean enter = Ui.confirm(
                 frame,
-                controller,
-                (Factory) b
+                "ENTER FACTORY",
+                "Would you like to enter " + factory.getName() + "?",
+                "ENTER",
+                "STAY OUTSIDE"
             );
 
+            // Declining entry leaves the player on the factory tile.
+            if (!enter) {
+                status.setText("You stayed outside the factory.");
+                return;
+            }
+
+            boolean insideFactory = true;
+
+            while (insideFactory) {
+                Object[] options = {
+                    "PICK UP CANDY",
+                    "EXIT FACTORY"
+                };
+
+                int choice = JOptionPane.showOptionDialog(
+                    frame,
+                    "Welcome to " + factory.getName() + "!\\n\\n"
+                        + "What would you like to do?",
+                    factory.getName(),
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    options,
+                    options[0]
+                );
+
+                if (choice == 0) {
+                    FactoryPanel.showDialog(frame, controller, factory);
+                    refreshAll();
+                } else {
+                    // Exit or close the menu; player remains on this tile.
+                    insideFactory = false;
+                }
+            }
+
+            status.setText("You exited the factory. Keep exploring!");
             refreshAll();
 
         } else if (b instanceof House) {

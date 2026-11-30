@@ -1,7 +1,7 @@
 
 /**
- * Provides a graphical interface for searching candy factories
- * based on candy type and flavor.
+ * Provides a graphical interface for searching candies
+ * and the factories that produce them based on candy type and flavor.
  * Displays matching factories and their available candy varieties.
  *
  * @author Katelyn and Shaira
@@ -35,7 +35,7 @@ public class CandySearchPanel extends JPanel {
 
     /** Label that displays search instructions and the number of results. */
     private final JLabel resultCount =
-        Ui.smallLabel("Search for a candy factory.");
+        Ui.smallLabel("Search for available candies.");
 
     /**
      * Constructs the CandySearchPanel and initializes its search
@@ -58,10 +58,10 @@ public class CandySearchPanel extends JPanel {
 
         header.add(Ui.eyebrow("WORLD DISCOVERY"));
         header.add(Box.createVerticalStrut(5));
-        header.add(Ui.heading("Find Factories"));
+        header.add(Ui.heading("Search Candies"));
         header.add(Box.createVerticalStrut(5));
         header.add(Ui.smallLabel(
-            "Search for factories that produce your desired candies."
+            "Find out which factories produce your desired candies."
         ));
 
         JPanel searchCard = Ui.card();
@@ -72,8 +72,13 @@ public class CandySearchPanel extends JPanel {
         );
         fields.setOpaque(false);
 
-        JPanel typeField = createSearchField("CANDY TYPE", typeQuery);
-        JPanel flavorField = createSearchField("FLAVOR", flavorQuery);
+        JPanel typeField = createSearchField(
+            "CANDY TYPE", typeQuery
+        );
+
+        JPanel flavorField = createSearchField(
+            "FLAVOR", flavorQuery
+        );
 
         fields.add(typeField);
         fields.add(flavorField);
@@ -124,7 +129,9 @@ public class CandySearchPanel extends JPanel {
     ) {
         JPanel panel = new JPanel();
         panel.setOpaque(false);
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setLayout(new BoxLayout(
+            panel, BoxLayout.Y_AXIS
+        ));
 
         JLabel heading = Ui.eyebrow(label);
 
@@ -156,15 +163,21 @@ public class CandySearchPanel extends JPanel {
             resultCount.setText(
                 "Enter a candy type to begin searching."
             );
+
             Ui.message(this, "Please enter a candy type.");
+
+            resultsPanel.revalidate();
+            resultsPanel.repaint();
             return;
         }
 
         java.util.ArrayList<Factory> matches =
-            c.getFactoryController().searchCandies(type, flavor);
+            c.getFactoryController().searchCandies(
+                type, flavor
+            );
 
         if (matches.isEmpty()) {
-            resultCount.setText("No matching factories found.");
+            resultCount.setText("No matching candies found.");
 
             JPanel empty = Ui.card();
             empty.setLayout(new BorderLayout());
@@ -172,8 +185,8 @@ public class CandySearchPanel extends JPanel {
             JLabel message = Ui.label(
                 "No factories produce the requested candy."
             );
-            empty.add(message, BorderLayout.CENTER);
 
+            empty.add(message, BorderLayout.CENTER);
             resultsPanel.add(empty);
 
         } else {
@@ -185,7 +198,10 @@ public class CandySearchPanel extends JPanel {
                 resultsPanel.add(
                     createFactoryCard(factory, type, flavor)
                 );
-                resultsPanel.add(Box.createVerticalStrut(12));
+
+                resultsPanel.add(
+                    Box.createVerticalStrut(12)
+                );
             }
         }
 
@@ -199,7 +215,7 @@ public class CandySearchPanel extends JPanel {
      *
      * @param factory the factory whose information will be displayed
      * @param type the candy type used in the search
-     * @param flavor the candy flavor used in the search
+     * @param flavor the flavor used in the search
      * @return a panel containing the factory information and
      *         matching candy varieties
      */
@@ -246,33 +262,30 @@ public class CandySearchPanel extends JPanel {
         );
         varieties.setOpaque(false);
 
-        Candy[][] grid =
-            c.getFactoryController().getProductionGrid(factory);
-
         Set<String> found =
             new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 
-        if (grid != null) {
-            for (Candy[] row : grid) {
-                if (row == null) continue;
+        Candy[] allowedCandies = factory.getAllowedCandies();
 
-                for (Candy candy : row) {
-                    if (candy == null) continue;
+        if (allowedCandies != null) {
+            for (Candy candy : allowedCandies) {
+                if (candy == null) {
+                    continue;
+                }
 
-                    boolean typeMatch =
-                        candy.getCandyType().equalsIgnoreCase(type);
+                boolean typeMatch =
+                    candy.getCandyType().equalsIgnoreCase(type);
 
-                    boolean flavorMatch =
-                        flavor.isEmpty()
-                        || candy.getCandyFlavor().equalsIgnoreCase(flavor);
+                boolean flavorMatch =
+                    flavor.isEmpty()
+                    || candy.getCandyFlavor().equalsIgnoreCase(flavor);
 
-                    if (typeMatch && flavorMatch) {
-                        found.add(
-                            candy.getCandyType()
-                            + " — "
-                            + candy.getCandyFlavor()
-                        );
-                    }
+                if (typeMatch && flavorMatch) {
+                    found.add(
+                        candy.getCandyType()
+                        + " — "
+                        + candy.getCandyFlavor()
+                    );
                 }
             }
         }
@@ -288,7 +301,7 @@ public class CandySearchPanel extends JPanel {
 
         if (found.isEmpty()) {
             varieties.add(Ui.label(
-                "No matching varieties currently available."
+                "No matching candy varieties found."
             ));
         }
 

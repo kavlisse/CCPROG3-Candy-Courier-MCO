@@ -373,7 +373,6 @@ public class MainFrame extends JFrame {
     // ==========================================
     // QUIT ADVENTURE
     // ==========================================
-
     /**
      * Ends the current adventure after player confirmation.
      * Records the player's current statistics in the leaderboard,
@@ -402,11 +401,18 @@ public class MainFrame extends JFrame {
             return;
         }
 
+        // Display the player's final statistics before ending the adventure.
+        gameplay.showQuitStatsDialog();
+
+        // Record the player's final statistics in the leaderboard.
         controller.quitGame();
+
+        // Reset the current session and return to the main menu.
         controller.resetSession();
 
         showMenu();
     }
+
 
     // ==========================================
     // RETURN TO MENU
@@ -606,7 +612,7 @@ public class MainFrame extends JFrame {
             showMenu();
         }
     }
-    
+
     /**
      * Finishes a completed adventure and returns to the main menu.
      * The final player record has already been handled by GameController.
