@@ -93,10 +93,26 @@ public class GamePanel extends JPanel {
 
         sidebar = new SidebarPanel(this);
 
-        add(playerInfo, BorderLayout.NORTH);
+        // TOP HEADER
+        JPanel topHeader = new JPanel(new BorderLayout(15, 0));
+        topHeader.setBackground(Ui.BACKGROUND);
+
+        topHeader.add(playerInfo, BorderLayout.CENTER);
+
+        topHeader.add(
+            sidebar.getTravelButton(),
+            BorderLayout.EAST
+        );
+
+        add(topHeader, BorderLayout.NORTH);
+
+        // MAIN CONTENT
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
         add(createBottomBar(), BorderLayout.SOUTH);
+
+        // Initially hide the sidebar during Travel mode.
+        sidebar.setTravelMode(true);
 
         installKeys();
     }
@@ -608,6 +624,100 @@ public class GamePanel extends JPanel {
         }
     }
 
+/**
+ * Displays a custom dialog for the player's factory interaction.
+ *
+ * @param factory the factory the player has entered
+ * @return true if the player chooses to pick up candy; false otherwise
+ */
+private boolean showFactoryMenuDialog(Factory factory) {
+
+    JDialog dialog = new JDialog(
+        SwingUtilities.getWindowAncestor(this),
+        factory.getName(),
+        Dialog.ModalityType.APPLICATION_MODAL
+    );
+
+    dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+    boolean[] pickUp = {false};
+
+    JPanel root = new JPanel(new BorderLayout(12, 22));
+    root.setBackground(Ui.CREAM);
+    root.setBorder(BorderFactory.createEmptyBorder(28, 30, 26, 30));
+
+    JLabel title = new JLabel("WELCOME TO " + factory.getName().toUpperCase());
+    title.setFont(Ui.TITLE);
+    title.setForeground(Ui.BERRY);
+    title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    JLabel subtitle = new JLabel("What would you like to do?");
+    subtitle.setFont(Ui.BODY);
+    subtitle.setForeground(Ui.DARK);
+    subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+    JPanel heading = new JPanel();
+    heading.setOpaque(false);
+    heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
+
+    heading.add(title);
+    heading.add(Box.createVerticalStrut(10));
+    heading.add(subtitle);
+
+    JPanel actions = new JPanel(new GridLayout(1, 2, 12, 0));
+    actions.setOpaque(false);
+
+    JButton pickUpButton = createFactoryMenuButton(
+        "PICK UP CANDY", Ui.BERRY
+    );
+
+    JButton exitButton = createFactoryMenuButton(
+        "EXIT FACTORY", Ui.LAVENDER
+    );
+
+    pickUpButton.addActionListener(e -> {
+        pickUp[0] = true;
+        dialog.dispose();
+    });
+
+    exitButton.addActionListener(e -> dialog.dispose());
+
+    actions.add(pickUpButton);
+    actions.add(exitButton);
+
+    root.add(heading, BorderLayout.CENTER);
+    root.add(actions, BorderLayout.SOUTH);
+
+    dialog.setContentPane(root);
+    dialog.setSize(480, 210);
+    dialog.setResizable(false);
+    dialog.setLocationRelativeTo(this);
+    dialog.setVisible(true);
+
+    return pickUp[0];
+}
+
+    /**
+     * Creates a styled button for the factory interaction dialog.
+     *
+     * @param text the button label
+     * @param background the button background color
+     * @return the configured factory menu button
+     */
+    private JButton createFactoryMenuButton(String text, Color background) {
+
+        JButton button = new JButton(text);
+
+        button.setFont(Ui.SMALL.deriveFont(Font.BOLD));
+        button.setBackground(background);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        return button;
+    }
+
     // ==========================================
     // INTERACTIONS
     // ==========================================
@@ -631,10 +741,11 @@ public class GamePanel extends JPanel {
 
             Factory factory = (Factory) b;
 
-            boolean enter = Ui.confirm(
+            boolean enter = Ui.styledConfirm(
                 frame,
-                "ENTER FACTORY",
-                "Would you like to enter " + factory.getName() + "?",
+                "FACTORY VISIT",
+                factory.getName(),
+                "Would you like to enter this factory?",
                 "ENTER",
                 "STAY OUTSIDE"
             );
@@ -645,44 +756,36 @@ public class GamePanel extends JPanel {
                 return;
             }
 
-            boolean insideFactory = true;
+        boolean insideFactory = true;
 
-            while (insideFactory) {
-                Object[] options = {
-                    "PICK UP CANDY",
-                    "EXIT FACTORY"
-                };
+        while (insideFactory) {
+            boolean pickUp = showFactoryMenuDialog(factory);
 
-                int choice = JOptionPane.showOptionDialog(
-                    frame,
-                    "Welcome to " + factory.getName() + "!\\n\\n"
-                        + "What would you like to do?",
-                    factory.getName(),
-                    JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.PLAIN_MESSAGE,
-                    null,
-                    options,
-                    options[0]
-                );
-
-                if (choice == 0) {
-                    FactoryPanel.showDialog(frame, controller, factory);
-                    refreshAll();
-                } else {
-                    // Exit or close the menu; player remains on this tile.
-                    insideFactory = false;
-                }
+            if (pickUp) {
+                FactoryPanel.showDialog(frame, controller, factory);
+                refreshAll();
+            } else {
+                insideFactory = false;
             }
+        }
 
             status.setText("You exited the factory. Keep exploring!");
             refreshAll();
 
         } else if (b instanceof House) {
 
+            House house = (House) b;
+
+            // Do not trigger another interaction for completed deliveries.
+            if (house.isDelivered()) {
+                status.setText("This delivery has already been completed!");
+                return;
+            }
+
             HousePanel.showDialog(
                 frame,
                 controller,
-                (House) b
+                house
             );
 
             refreshAll();

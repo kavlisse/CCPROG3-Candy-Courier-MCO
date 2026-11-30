@@ -28,12 +28,10 @@ public class FactoryPanel {
     private FactoryPanel() {}
 
     /**
-     * Displays a dialog containing the factory's production grid.
-     * Allows the player to select available candies, collect them
-     * into their inventory, and view the remaining inventory capacity.
+     * Displays the factory's complete production grid without scrolling.
      *
      * @param parent the parent component used for positioning the dialog
-     * @param c the game controller used to access factory and inventory operations
+     * @param c the game controller
      * @param factory the factory whose production grid will be displayed
      */
     public static void showDialog(
@@ -53,6 +51,39 @@ public class FactoryPanel {
         int rows = candies.length;
         int columns = candies[0].length;
 
+        Dimension screenSize =
+            Toolkit.getDefaultToolkit().getScreenSize();
+
+        // Determine dialog dimensions based on the available screen size.
+        int dialogWidth = Math.min(1100, screenSize.width - 60);
+        int dialogHeight = Math.min(800, screenSize.height - 80);
+
+        // Calculate candy card dimensions so the entire grid fits.
+        int availableGridWidth = dialogWidth - 100;
+        int availableGridHeight = dialogHeight - 230;
+
+        int cellWidth = Math.min(
+            140,
+            Math.max(
+                88,
+                (availableGridWidth - (columns - 1) * 8) / columns
+            )
+        );
+
+        int cellHeight = Math.min(
+            92,
+            Math.max(
+                40,
+                (availableGridHeight - (rows - 1) * 8) / rows
+            )
+        );
+
+        int gridWidth =
+            columns * cellWidth + (columns - 1) * 8;
+
+        int gridHeight =
+            rows * cellHeight + (rows - 1) * 8;
+
         JDialog dialog = new JDialog(
             SwingUtilities.getWindowAncestor(parent),
             factory.getName(),
@@ -65,6 +96,7 @@ public class FactoryPanel {
         root.setBackground(Ui.CREAM);
         root.setBorder(new EmptyBorder(22, 24, 20, 24));
 
+        // HEADER
         JLabel title = new JLabel(factory.getName());
         title.setFont(Ui.TITLE);
         title.setForeground(Ui.DARK);
@@ -77,23 +109,19 @@ public class FactoryPanel {
 
         JPanel heading = new JPanel();
         heading.setOpaque(false);
-        heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
+        heading.setLayout(new BoxLayout(
+            heading, BoxLayout.Y_AXIS
+        ));
+
         heading.add(title);
         heading.add(Box.createVerticalStrut(5));
         heading.add(subtitle);
 
         root.add(heading, BorderLayout.NORTH);
 
+        // CENTER CONTENT
         JPanel center = new JPanel(new BorderLayout(10, 10));
         center.setOpaque(false);
-
-        JPanel grid = new JPanel(
-            new GridLayout(rows, columns, 9, 9)
-        );
-        grid.setBackground(Ui.CREAM);
-
-        boolean[][] selected = new boolean[rows][columns];
-        JButton[][] candyButtons = new JButton[rows][columns];
 
         JLabel inventoryStatus = new JLabel();
         inventoryStatus.setFont(Ui.SMALL);
@@ -105,18 +133,30 @@ public class FactoryPanel {
 
         JButton collectButton = new JButton("COLLECT SELECTED");
         collectButton.setFont(Ui.SMALL);
-        collectButton.setBackground(Ui.BERRY);
-        collectButton.setForeground(Color.WHITE);
+        collectButton.setBackground(Color.WHITE);
+        collectButton.setForeground(Ui.DARK);
         collectButton.setFocusPainted(false);
-        collectButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        collectButton.setCursor(Cursor.getPredefinedCursor(
+            Cursor.HAND_CURSOR
+        ));
         collectButton.setBorder(new EmptyBorder(10, 16, 10, 16));
+
         JButton closeButton = Ui.secondaryButton("CLOSE");
 
+        boolean[][] selected = new boolean[rows][columns];
+        JButton[][] candyButtons = new JButton[rows][columns];
+
+        // CANDY GRID
+        JPanel grid = new JPanel(
+            new GridLayout(rows, columns, 8, 8)
+        );
+        grid.setBackground(Ui.CREAM);
+        grid.setPreferredSize(
+            new Dimension(gridWidth, gridHeight)
+        );
+
         /**
-         * Updates the inventory status label with the current
-         * inventory count, capacity, and number of selected candies.
-         * Also enables or disables the collection button depending
-         * on whether any candies have been selected.
+         * Updates the inventory count and selected candy count.
          */
         Runnable updateStatus = () -> {
             int inventoryCount =
@@ -142,11 +182,14 @@ public class FactoryPanel {
                 + selectedCount + " SELECTED"
             );
 
-            collectButton.setEnabled(selectedCount > 0);
+            collectButton.setEnabled(true);
+            collectButton.setBackground(Color.WHITE);
+            collectButton.setForeground(Ui.DARK);
         };
 
         center.add(inventoryStatus, BorderLayout.NORTH);
 
+        // CREATE CANDY BUTTONS
         for (int r = 0; r < rows; r++) {
             for (int col = 0; col < columns; col++) {
 
@@ -156,7 +199,7 @@ public class FactoryPanel {
                 Candy candy = candies[r][col];
 
                 JButton button = new JButton();
-                button.setLayout(new BorderLayout(3, 5));
+                button.setLayout(new BorderLayout(0, 0));
                 button.setBackground(Color.WHITE);
                 button.setOpaque(true);
                 button.setFocusPainted(false);
@@ -164,12 +207,17 @@ public class FactoryPanel {
                     Cursor.HAND_CURSOR
                 ));
 
-                button.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(Ui.BORDER),
-                    new EmptyBorder(9, 5, 9, 5)
-                ));
+                button.setPreferredSize(
+                    new Dimension(cellWidth, cellHeight)
+                );
 
-                button.setPreferredSize(new Dimension(135, 95));
+                button.setBorder(
+                    BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(Ui.BORDER),
+                        new EmptyBorder(2, 4, 2, 4)
+                    )
+                );
+
                 candyButtons[r][col] = button;
 
                 if (candy == null) {
@@ -180,40 +228,13 @@ public class FactoryPanel {
                     button.setEnabled(false);
 
                 } else {
-                    JLabel icon = new JLabel("🍬", SwingConstants.CENTER);
-                    icon.setFont(new Font(
-                        "Segoe UI Emoji", Font.PLAIN, 25
-                    ));
-
-                    JLabel type = new JLabel(
-                        candy.getCandyType(), SwingConstants.CENTER
+                    button.add(
+                        createCandyDetails(candy),
+                        BorderLayout.CENTER
                     );
-                    type.setFont(new Font(
-                        "Segoe UI", Font.BOLD, 12
-                    ));
-                    type.setForeground(Ui.DARK);
-
-                    JLabel flavor = new JLabel(
-                        candy.getCandyFlavor(), SwingConstants.CENTER
-                    );
-                    flavor.setFont(new Font(
-                        "Segoe UI", Font.PLAIN, 10
-                    ));
-                    flavor.setForeground(Ui.MUTED);
-
-                    JPanel details = new JPanel();
-                    details.setOpaque(false);
-                    details.setLayout(new BoxLayout(
-                        details, BoxLayout.Y_AXIS
-                    ));
-
-                    details.add(icon);
-                    details.add(type);
-                    details.add(flavor);
-
-                    button.add(details, BorderLayout.CENTER);
 
                     button.addActionListener(e -> {
+
                         if (!selected[rr][cc]) {
                             int inventoryCount =
                                 c.getInventoryController().getCandyCount();
@@ -242,17 +263,20 @@ public class FactoryPanel {
                         selected[rr][cc] = !selected[rr][cc];
 
                         button.setBackground(
-                            selected[rr][cc] ? Ui.LAVENDER : Color.WHITE
+                            selected[rr][cc]
+                                ? Ui.LAVENDER
+                                : Color.WHITE
                         );
 
                         button.setBorder(
                             BorderFactory.createCompoundBorder(
                                 BorderFactory.createLineBorder(
                                     selected[rr][cc]
-                                        ? Ui.BERRY : Ui.BORDER,
+                                        ? Ui.BERRY
+                                        : Ui.BORDER,
                                     selected[rr][cc] ? 2 : 1
                                 ),
-                                new EmptyBorder(9, 5, 9, 5)
+                                new EmptyBorder(6, 4, 6, 4)
                             )
                         );
 
@@ -264,14 +288,20 @@ public class FactoryPanel {
             }
         }
 
-        JScrollPane scroll = new JScrollPane(grid);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(Ui.CREAM);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        // GRID CONTAINER
+        JPanel gridContainer = new JPanel(
+            new FlowLayout(FlowLayout.LEFT, 0, 0)
+        );
+        gridContainer.setOpaque(false);
+        gridContainer.add(grid);
+        gridContainer.setPreferredSize(
+            new Dimension(gridWidth, gridHeight)
+        );
 
-        center.add(scroll, BorderLayout.CENTER);
+        center.add(gridContainer, BorderLayout.CENTER);
         root.add(center, BorderLayout.CENTER);
 
+        // FOOTER
         JPanel footer = new JPanel(new BorderLayout(8, 12));
         footer.setOpaque(false);
         footer.add(status, BorderLayout.NORTH);
@@ -286,13 +316,9 @@ public class FactoryPanel {
         footer.add(actions, BorderLayout.SOUTH);
         root.add(footer, BorderLayout.SOUTH);
 
-        /**
-         * Collects all selected candies from the factory,
-         * updates the production grid, resets the selections,
-         * and displays the collection results and remaining
-         * inventory capacity.
-         */
+        // COLLECT SELECTED CANDIES
         collectButton.addActionListener(e -> {
+
             ArrayList<int[]> positions = new ArrayList<>();
 
             for (int r = 0; r < rows; r++) {
@@ -306,6 +332,13 @@ public class FactoryPanel {
             int[][] selectedPositions =
                 positions.toArray(new int[0][]);
 
+            if (positions.isEmpty()) {
+                status.setText(
+                    "Select at least one candy to collect."
+                );
+                return;
+            }
+
             int collected =
                 c.getFactoryController().handleMultipleCandyPickup(
                     factory, selectedPositions
@@ -316,59 +349,38 @@ public class FactoryPanel {
 
             for (int r = 0; r < rows; r++) {
                 for (int col = 0; col < columns; col++) {
+
                     selected[r][col] = false;
 
                     Candy updated = updatedGrid[r][col];
                     JButton button = candyButtons[r][col];
 
                     button.removeAll();
+                    button.setText(null);
+                    button.setEnabled(true);
+                    button.setBackground(Color.WHITE);
 
                     if (updated == null) {
                         button.setText("EMPTY");
                         button.setFont(Ui.SMALL);
                         button.setForeground(Ui.MUTED);
-                        button.setBackground(new Color(242, 237, 241));
+                        button.setBackground(
+                            new Color(242, 237, 241)
+                        );
                         button.setEnabled(false);
 
                     } else {
-                        JLabel icon = new JLabel("🍬", SwingConstants.CENTER);
-                        icon.setFont(new Font(
-                            "Segoe UI Emoji", Font.PLAIN, 25
-                        ));
-
-                        JLabel type = new JLabel(
-                            updated.getCandyType(), SwingConstants.CENTER
+                        // Use the UPDATED candy, not the original candy.
+                        button.add(
+                            createCandyDetails(updated),
+                            BorderLayout.CENTER
                         );
-                        type.setFont(new Font(
-                            "Segoe UI", Font.BOLD, 12
-                        ));
-
-                        JLabel flavor = new JLabel(
-                            updated.getCandyFlavor(), SwingConstants.CENTER
-                        );
-                        flavor.setFont(Ui.SMALL);
-                        flavor.setForeground(Ui.MUTED);
-
-                        JPanel details = new JPanel();
-                        details.setOpaque(false);
-                        details.setLayout(new BoxLayout(
-                            details, BoxLayout.Y_AXIS
-                        ));
-
-                        details.add(icon);
-                        details.add(type);
-                        details.add(flavor);
-
-                        button.setText(null);
-                        button.add(details, BorderLayout.CENTER);
-                        button.setEnabled(true);
-                        button.setBackground(Color.WHITE);
                     }
 
                     button.setBorder(
                         BorderFactory.createCompoundBorder(
                             BorderFactory.createLineBorder(Ui.BORDER),
-                            new EmptyBorder(9, 5, 9, 5)
+                            new EmptyBorder(6, 4, 6, 4)
                         )
                     );
                 }
@@ -384,6 +396,7 @@ public class FactoryPanel {
             );
 
             updateStatus.run();
+
             grid.revalidate();
             grid.repaint();
 
@@ -400,10 +413,59 @@ public class FactoryPanel {
         updateStatus.run();
 
         dialog.setContentPane(root);
-        dialog.setSize(850, 650);
-        dialog.setMinimumSize(new Dimension(650, 500));
-        dialog.setResizable(true);
+        dialog.setSize(dialogWidth, dialogHeight);
+        dialog.setMinimumSize(new Dimension(dialogWidth, dialogHeight));
+        dialog.setMaximumSize(new Dimension(dialogWidth, dialogHeight));
+        dialog.setResizable(false);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
+    }
+
+    /**
+     * Creates a consistently styled panel displaying a candy's
+     * icon, type, and flavor.
+     *
+     * @param candy the candy whose details will be displayed
+     * @return a panel containing the candy's information
+     */
+    private static JPanel createCandyDetails(Candy candy) {
+
+        JLabel icon = new JLabel(
+            "🍬", SwingConstants.CENTER
+        );
+        icon.setFont(new Font(
+            "Segoe UI Emoji", Font.PLAIN, 17
+        ));
+        icon.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel type = new JLabel(
+            candy.getCandyType(), SwingConstants.CENTER
+        );
+        type.setFont(new Font(
+            "Segoe UI", Font.BOLD, 10
+        ));
+        type.setForeground(Ui.DARK);
+        type.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel flavor = new JLabel(
+            candy.getCandyFlavor(), SwingConstants.CENTER
+        );
+        flavor.setFont(new Font(
+            "Segoe UI", Font.PLAIN, 9
+        ));
+        flavor.setForeground(Ui.MUTED);
+        flavor.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel details = new JPanel();
+        details.setOpaque(false);
+        details.setLayout(new BoxLayout(
+            details, BoxLayout.Y_AXIS
+        ));
+
+        details.add(icon);
+        details.add(type);
+        details.add(flavor);
+
+        return details;
     }
 }

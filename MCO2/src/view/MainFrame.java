@@ -462,6 +462,9 @@ public class MainFrame extends JFrame {
     }
 
 
+
+
+    
     /**
      * Handles the application closing process.
      * Checks whether an adventure is active and presents the appropriate
@@ -471,83 +474,144 @@ public class MainFrame extends JFrame {
      */
     private void closeApplication() {
 
-        boolean activeGame =
-            controller.getGame().getPlayer() != null
-            && controller.getGame().isRunning();
+        if (controller.getGame().getPlayer() != null
+                && controller.getGame().isRunning()) {
 
-        // No active adventure: simply close the application.
-        if (!activeGame) {
-            dispose();
-            return;
-        }
+            int choice;
 
-        if (settings.isSaveContinueEnabled()) {
+            if (settings.isSaveContinueEnabled()) {
 
-            String[] options = {
-                "SAVE AND EXIT",
-                "EXIT WITHOUT SAVING",
-                "KEEP PLAYING"
-            };
+                choice = showExitDialog(
+                    new String[]{
+                        "SAVE AND EXIT",
+                        "EXIT WITHOUT SAVING",
+                        "KEEP PLAYING"
+                    }
+                );
 
-            int choice = JOptionPane.showOptionDialog(
-                this,
-                "Would you like to save your current adventure before exiting?\n\n"
-                    + "Your progress will be lost if you exit without saving.",
-                "EXIT CANDY COURIER",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]
-            );
+                if (choice == 0) {
 
-            if (choice == 0) {
+                    // Save the current adventure for future continuation.
+                    // Do not record it in the leaderboard yet.
+                    if (!controller.saveGame()) {
+                        Ui.message(
+                            this,
+                            "Your game could not be saved. Please try again."
+                        );
+                        return;
+                    }
 
-                // Save the game and update leaderboard.
-                if (!controller.saveGame()) {
-                    Ui.message(
-                        this,
-                        "Your game could not be saved. Please try again."
-                    );
+                } else if (choice == 1) {
+
+                    // Record the current adventure without deleting
+                    // an existing saved adventure.
+                    controller.quitGameWithoutDeletingSave();
+
+                } else {
                     return;
                 }
 
-                dispose();
-
-            } else if (choice == 1) {
-
-                // Do not save or update the leaderboard.
-                dispose();
-
             } else {
-                // Keep playing or close the dialog.
-                return;
-            }
 
-        } else {
+                choice = showExitDialog(
+                    new String[]{
+                        "EXIT WITHOUT SAVING",
+                        "KEEP PLAYING"
+                    }
+                );
 
-            String[] options = {
-                "EXIT WITHOUT SAVING",
-                "KEEP PLAYING"
-            };
+                if (choice != 0) {
+                    return;
+                }
 
-            int choice = JOptionPane.showOptionDialog(
-                this,
-                "Save and Continue is disabled.\n\n"
-                    + "Your current unsaved progress will be lost.",
-                "EXIT CANDY COURIER",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.WARNING_MESSAGE,
-                null,
-                options,
-                options[0]
-            );
-
-            if (choice == 0) {
-                dispose();
+                // Record the player's final statistics.
+                controller.quitGameWithoutDeletingSave();
             }
         }
+
+        dispose();
     }
+ 
+
+    /**
+     * Displays a custom-styled application exit dialog.
+     *
+     * @param options the available exit options
+     * @return the index of the selected option, or -1 if the dialog is closed
+     */
+    private int showExitDialog(String[] options) {
+
+        JDialog dialog = new JDialog(
+            this,
+            "",
+            Dialog.ModalityType.APPLICATION_MODAL
+        );
+
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+        int[] choice = {-1};
+
+        JPanel root = new JPanel(new BorderLayout(0, 22));
+        root.setBackground(Ui.CREAM);
+        root.setBorder(
+            BorderFactory.createEmptyBorder(24, 26, 24, 26)
+        );
+
+        // HEADER
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(Ui.DARK);
+        header.setBorder(
+            BorderFactory.createEmptyBorder(18, 20, 18, 20)
+        );
+
+        JLabel heading = new JLabel("GAME EXIT");
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        heading.setForeground(Ui.PINK);
+
+        header.add(heading, BorderLayout.CENTER);
+
+        // BUTTONS
+        JPanel buttons = new JPanel(
+            new GridLayout(1, options.length, 12, 0)
+        );
+        buttons.setOpaque(false);
+
+        for (int i = 0; i < options.length; i++) {
+
+            final int selected = i;
+
+            JButton button = i == 0
+                ? Ui.button(options[i])
+                : Ui.secondaryButton(options[i]);
+
+            button.setPreferredSize(new Dimension(200, 48));
+
+            button.addActionListener(e -> {
+                choice[0] = selected;
+                dialog.dispose();
+            });
+
+            buttons.add(button);
+        }
+
+        root.add(header, BorderLayout.NORTH);
+        root.add(buttons, BorderLayout.SOUTH);
+
+        dialog.setContentPane(root);
+        dialog.setResizable(false);
+
+        // Give the header and buttons enough vertical space.
+        dialog.setSize(options.length == 3 ? 760 : 560, 260);
+        dialog.setMinimumSize(new Dimension(
+            options.length == 3 ? 760 : 560, 260
+        ));
+
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+
+        return choice[0];
+    }
+
 
 
     // ==========================================

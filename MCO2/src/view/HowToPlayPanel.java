@@ -14,8 +14,6 @@ import javax.swing.*;
  */
 public class HowToPlayPanel extends JPanel {
 
-    /** The main application frame used for navigation between screens. */
-    private final MainFrame frame;
 
     /** Background color used for the instruction cards. */
     private static final Color CARD =
@@ -33,7 +31,6 @@ public class HowToPlayPanel extends JPanel {
      */
     public HowToPlayPanel(MainFrame frame) {
 
-        this.frame = frame;
 
         setLayout(new GridBagLayout());
         setBackground(Ui.BACKGROUND);
@@ -77,7 +74,7 @@ public class HowToPlayPanel extends JPanel {
         content.add(createInstruction(
             "01",
             "MOVE AROUND",
-            "Use W, A, S, D or the arrow keys to explore the world."
+            "Use W, A, S, D to explore the world."
         ));
 
         content.add(Box.createVerticalStrut(10));
@@ -85,7 +82,7 @@ public class HowToPlayPanel extends JPanel {
         content.add(createInstruction(
             "02",
             "INTERACT WITH LOCATIONS",
-            "Move onto a house or factory, then press SPACE or ENTER "
+            "Move onto a house or factory, then press SPACE"
                 + "to interact with it."
         ));
 

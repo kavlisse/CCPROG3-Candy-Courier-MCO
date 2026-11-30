@@ -330,16 +330,19 @@ final class Ui {
         );
     }
 
+ 
+
+
     /**
-     * Displays a confirmation dialog with accept and cancel
-     * actions and returns whether the user accepted.
+     * Displays a styled confirmation dialog using the game's
+     * cream background, dark header, and matching action buttons.
      *
-     * @param parent the parent component
-     * @param title the dialog title
+     * @param parent the parent component used for positioning the dialog
+     * @param title the title displayed in the dialog
      * @param message the confirmation message
-     * @param yesText the accept button text
-     * @param noText the cancel button text
-     * @return true if the user accepts; false otherwise
+     * @param yesText the label of the confirmation button
+     * @param noText the label of the cancellation button
+     * @return true if the player confirms; false otherwise
      */
     static boolean confirm(
         Component parent,
@@ -348,14 +351,300 @@ final class Ui {
         String yesText,
         String noText
     ) {
+
         final boolean[] result = {false};
 
-        showDialog(parent, title, message, yesText, () -> {
+        JDialog dialog = new JDialog(
+            SwingUtilities.getWindowAncestor(parent),
+            title,
+            Dialog.ModalityType.APPLICATION_MODAL
+        );
+
+        // MAIN CONTAINER
+        JPanel root = new JPanel(new BorderLayout(0, 22));
+        root.setBackground(CREAM);
+        root.setBorder(new EmptyBorder(24, 26, 24, 26));
+
+        // HEADER
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(DARK);
+        header.setBorder(new EmptyBorder(18, 20, 18, 20));
+
+        JLabel heading = new JLabel(title);
+        heading.setFont(HEADING);
+        heading.setForeground(WHITE);
+        heading.setHorizontalAlignment(SwingConstants.CENTER);
+
+        header.add(heading, BorderLayout.CENTER);
+
+        // MESSAGE - OUTSIDE THE DARK HEADER
+        JLabel description = new JLabel(
+            "<html><div style='width:420px; text-align:center;'>"
+            + message.replace("\n", "<br>")
+            + "</div></html>"
+        );
+        description.setFont(SMALL);
+        description.setForeground(INK);
+        description.setHorizontalAlignment(SwingConstants.CENTER);
+
+        // BUTTONS
+        JPanel actions = new JPanel(
+            new FlowLayout(FlowLayout.CENTER, 12, 0)
+        );
+        actions.setOpaque(false);
+
+        JButton accept = button(yesText);
+        JButton cancel = secondaryButton(noText);
+
+        accept.addActionListener(e -> {
             result[0] = true;
-        }, noText);
+            dialog.dispose();
+        });
+
+        cancel.addActionListener(e -> dialog.dispose());
+
+        actions.add(accept);
+        actions.add(cancel);
+
+        // ASSEMBLE
+        root.add(header, BorderLayout.NORTH);
+        root.add(description, BorderLayout.CENTER);
+        root.add(actions, BorderLayout.SOUTH);
+
+        dialog.setContentPane(root);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.setSize(520, 240);
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
 
         return result[0];
     }
+
+
+
+
+    /**
+     * Displays a styled exit confirmation dialog with multiple options.
+     * Uses the game's standard colors, centered typography,
+     * and matching action buttons.
+     *
+     * @param parent the parent component used for positioning the dialog
+     * @param eyebrow the small heading displayed above the title
+     * @param title the main title displayed in the dialog
+     * @param message the supporting message displayed below the title
+     * @param options the labels displayed on the action buttons
+     * @return the index of the selected option, or -1 if closed
+     */
+    static int styledExitConfirm(
+        Component parent,
+        String eyebrow,
+        String title,
+        String message,
+        String... options
+    ) {
+
+        final int[] result = {-1};
+
+        Window owner = SwingUtilities.getWindowAncestor(parent);
+
+        JDialog dialog = new JDialog(
+            owner,
+            "EXIT CANDY COURIER",
+            Dialog.ModalityType.APPLICATION_MODAL
+        );
+
+        JPanel root = new JPanel(new BorderLayout(0, 18));
+        root.setBackground(CREAM);
+        root.setBorder(new EmptyBorder(22, 24, 22, 24));
+
+        // HEADER
+        JPanel header = new JPanel();
+        header.setBackground(DARK);
+        header.setBorder(new EmptyBorder(18, 20, 18, 20));
+        header.setLayout(new BoxLayout(
+            header, BoxLayout.Y_AXIS
+        ));
+
+        JLabel eyebrowLabel = eyebrow(eyebrow);
+        eyebrowLabel.setForeground(PINK);
+        eyebrowLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(HEADING);
+        titleLabel.setForeground(WHITE);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel messageLabel = new JLabel(
+            "<html><div style='text-align:center;'>"
+            + message
+            + "</div></html>"
+        );
+        messageLabel.setFont(BODY);
+        messageLabel.setForeground(INK);
+        messageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        header.add(eyebrowLabel);
+        header.add(Box.createVerticalStrut(6));
+        header.add(titleLabel);
+
+        root.add(header, BorderLayout.NORTH);
+
+        // MESSAGE
+        JPanel messagePanel = new JPanel(new GridBagLayout());
+        messagePanel.setOpaque(false);
+        messagePanel.add(messageLabel);
+
+        root.add(messagePanel, BorderLayout.CENTER);
+
+        // BUTTONS
+        JPanel actions = new JPanel(
+            new GridLayout(1, options.length, 10, 0)
+        );
+        actions.setOpaque(false);
+
+        for (int i = 0; i < options.length; i++) {
+
+            final int choice = i;
+
+            JButton actionButton = (i == 0)
+                ? button(options[i])
+                : secondaryButton(options[i]);
+
+            actionButton.addActionListener(e -> {
+                result[0] = choice;
+                dialog.dispose();
+            });
+
+            actions.add(actionButton);
+        }
+
+        root.add(actions, BorderLayout.SOUTH);
+
+        dialog.setContentPane(root);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.setSize(
+            options.length == 3 ? 650 : 480,
+            235
+        );
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+
+        return result[0];
+    }
+
+
+    /**
+     * Displays a styled confirmation dialog using the game's
+     * dark header, centered typography, and matching action buttons.
+     *
+     * @param parent the parent component used for positioning the dialog
+     * @param eyebrow the small heading displayed above the title
+     * @param title the main title displayed in the dialog
+     * @param message the supporting message displayed below the title
+     * @param yesText the label of the confirmation button
+     * @param noText the label of the cancellation button
+     * @return true if the player confirms; false otherwise
+     */
+    static boolean styledConfirm(
+        Component parent,
+        String eyebrow,
+        String title,
+        String message,
+        String yesText,
+        String noText
+    ) {
+
+        final boolean[] result = {false};
+
+        Window owner = SwingUtilities.getWindowAncestor(parent);
+
+        JDialog dialog = new JDialog(
+            owner,
+            title,
+            Dialog.ModalityType.APPLICATION_MODAL
+        );
+
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+        JPanel root = new JPanel(new BorderLayout(0, 20));
+        root.setBackground(CREAM);
+        root.setBorder(new EmptyBorder(22, 26, 24, 26));
+
+        // HEADER
+        JPanel header = new JPanel();
+        header.setBackground(DARK);
+        header.setBorder(new EmptyBorder(16, 20, 16, 20));
+        header.setLayout(new BoxLayout(
+            header, BoxLayout.Y_AXIS
+        ));
+
+        JLabel eyebrowLabel = eyebrow(eyebrow);
+        eyebrowLabel.setForeground(PINK);
+        eyebrowLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(HEADING);
+        titleLabel.setForeground(WHITE);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        header.add(eyebrowLabel);
+        header.add(Box.createVerticalStrut(7));
+        header.add(titleLabel);
+
+        // MESSAGE
+        JTextArea messageLabel = new JTextArea(message);
+        messageLabel.setFont(BODY);
+        messageLabel.setForeground(DARK);
+        messageLabel.setBackground(CREAM);
+        messageLabel.setEditable(false);
+        messageLabel.setFocusable(false);
+        messageLabel.setLineWrap(true);
+        messageLabel.setWrapStyleWord(true);
+        messageLabel.setOpaque(false);
+        messageLabel.setBorder(null);
+
+        JPanel content = new JPanel(new BorderLayout());
+        content.setOpaque(false);
+        content.setBorder(new EmptyBorder(2, 0, 2, 0));
+        content.add(messageLabel, BorderLayout.CENTER);
+
+        // BUTTONS
+        JPanel actions = new JPanel(
+            new FlowLayout(FlowLayout.CENTER, 12, 0)
+        );
+        actions.setOpaque(false);
+
+        JButton accept = button(yesText);
+        JButton cancel = secondaryButton(noText);
+
+        accept.addActionListener(e -> {
+            result[0] = true;
+            dialog.dispose();
+        });
+
+        cancel.addActionListener(e -> dialog.dispose());
+
+        actions.add(accept);
+        actions.add(cancel);
+
+        root.add(header, BorderLayout.NORTH);
+        root.add(content, BorderLayout.CENTER);
+        root.add(actions, BorderLayout.SOUTH);
+
+        dialog.setContentPane(root);
+        dialog.setResizable(false);
+        dialog.pack();
+        dialog.setMinimumSize(new Dimension(480, 210));
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+
+        return result[0];
+    }
+
+
+
 
     /**
      * Creates and displays a custom modal dialog with

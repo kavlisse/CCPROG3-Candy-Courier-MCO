@@ -291,7 +291,7 @@ public class CandySearchPanel extends JPanel {
         }
 
         for (String variety : found) {
-            JLabel item = Ui.label("🍬  " + variety);
+            JLabel item = Ui.label(variety);
             item.setOpaque(true);
             item.setBackground(Ui.BLUSH);
             item.setBorder(new EmptyBorder(10, 12, 10, 12));

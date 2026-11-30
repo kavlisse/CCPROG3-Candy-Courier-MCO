@@ -4,7 +4,6 @@ package controller;
 import java.util.ArrayList;
 
 import model.Game;
-import model.Player;
 import model.Inventory;
 import model.Candy;
 

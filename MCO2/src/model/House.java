@@ -23,8 +23,11 @@ public class House extends Building {
     /** Indicates whether the house's order has been completed. */
     private boolean delivered;
 
-    /** The player level required to visit this house. */
-    private int unlockLevel = 1;
+    /** The star rank at which this house is introduced. */
+    private int introducedRank;
+
+    /** The star rank at which this house's order can be completed. */
+    private int accomplishableRank;
 
     /**
      * Constructs a House with the specified name, location,
@@ -163,21 +166,39 @@ public class House extends Building {
     }
 
     /**
-     * Returns the player level required to visit this house.
+     * Returns the star rank at which this house is introduced.
      *
-     * @return the required unlock level
+     * @return the introduction star rank
      */
-    public int getUnlockLevel() {
-        return unlockLevel;
+    public int getIntroducedRank() {
+        return introducedRank;
     }
 
     /**
-     * Sets the player level required to visit this house.
+     * Sets the star rank at which this house is introduced.
      *
-     * @param unlockLevel the required player level
+     * @param introducedRank the introduction star rank
      */
-    public void setUnlockLevel(int unlockLevel) {
-        this.unlockLevel = unlockLevel;
+    public void setIntroducedRank(int introducedRank) {
+        this.introducedRank = introducedRank;
+    }
+
+    /**
+     * Returns the star rank required to accomplish this house's order.
+     *
+     * @return the accomplishable star rank
+     */
+    public int getAccomplishableRank() {
+        return accomplishableRank;
+    }
+
+    /**
+     * Sets the star rank required to accomplish this house's order.
+     *
+     * @param accomplishableRank the accomplishable star rank
+     */
+    public void setAccomplishableRank(int accomplishableRank) {
+        this.accomplishableRank = accomplishableRank;
     }
 
     /**

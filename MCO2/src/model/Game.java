@@ -32,9 +32,6 @@ public class Game implements java.io.Serializable {
     /** Tracks the highest rank for which factories have been introduced. */
     private int highestFactoryRankAdded = -1;
 
-    /** Tracks the unlock level of the houses currently being initialized. */
-    private int currentHouseUnlockLevel = 1;
-
     /** Optional factory and order definitions loaded from Appendices C and D. */
     private AppendixGameData appendixGameData;
 
@@ -476,16 +473,13 @@ public class Game implements java.io.Serializable {
 
         int currentRank = Math.min(player.getStarRank(), 4);
 
-        // Use Appendix D text data when enabled and successfully loaded.
-        // A missing or invalid file leaves the built-in base definitions in use.
         if (appendixGameData != null) {
             ArrayList<AppendixGameData.HouseDefinition> definitions =
                 appendixGameData.getHouses();
 
             for (int rank = highestHouseRankAdded + 1;
-                 rank <= currentRank; rank++) {
+                rank <= currentRank; rank++) {
 
-                currentHouseUnlockLevel = rank + 1;
                 int introductionGridSize = 7 + (rank * 2);
                 int offset = (world.getGridSize() - introductionGridSize) / 2;
 
@@ -498,6 +492,8 @@ public class Game implements java.io.Serializable {
                             definition.getRequiredCandies(),
                             definition.getRequiredQuantities(),
                             definition.getXPReward(),
+                            definition.getIntroducedRank(),
+                            definition.getAccomplishableRank(),
                             offset
                         );
                     }
@@ -509,7 +505,7 @@ public class Game implements java.io.Serializable {
         }
 
         for (int rank = highestHouseRankAdded + 1;
-             rank <= currentRank; rank++) {
+            rank <= currentRank; rank++) {
 
             placeHousesForRank(rank);
 
@@ -525,10 +521,7 @@ public class Game implements java.io.Serializable {
      */
     private void placeHousesForRank(int rank) {
 
-        currentHouseUnlockLevel = rank + 1;
-
         int introductionGridSize = 7 + (rank * 2);
-
         int offset = (world.getGridSize() - introductionGridSize) / 2;
 
         switch (rank) {
@@ -543,7 +536,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Marshmallow", "Any")
                     },
                     new int[] {4, 2, 2, 2},
-                    100, offset
+                    100, 0, 0, offset
                 );
 
                 // House B
@@ -552,7 +545,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Candy Corn")
                     },
                     new int[] {15},
-                    150, offset
+                    150, 0, 0, offset
                 );
 
                 // House C
@@ -565,7 +558,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Polvoron", "Any")
                     },
                     new int[] {5, 5, 5, 5, 5},
-                    250, offset
+                    250, 0, 1, offset
                 );
                 break;
 
@@ -580,7 +573,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Polvoron", "Any")
                     },
                     new int[] {5, 5, 10, 10, 10},
-                    400, offset
+                    400, 1, 4, offset
                 );
                 break;
 
@@ -595,7 +588,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Lollipop", "Macapuno")
                     },
                     new int[] {10, 5, 5, 5, 5},
-                    300, offset
+                    300, 2, 2, offset
                 );
 
                 // House F
@@ -607,7 +600,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Polvoron", "Tablea")
                     },
                     new int[] {7, 7, 8, 8},
-                    300, offset
+                    300, 2, 2, offset
                 );
 
                 // House G
@@ -618,7 +611,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Pastillas", "Jackfruit")
                     },
                     new int[] {20, 10, 10},
-                    400, offset
+                    400, 2, 4, offset
                 );
 
                 // House H
@@ -631,7 +624,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Marshmallow", "Pandan")
                     },
                     new int[] {10, 5, 5, 5, 5},
-                    300, offset
+                    300, 2, 2, offset
                 );
                 break;
 
@@ -646,7 +639,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Lollipop", "Macapuno")
                     },
                     new int[] {9, 9, 9, 9, 9},
-                    450, offset
+                    450, 3, 3, offset
                 );
 
                 // House J
@@ -659,7 +652,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Gummy", "Mango")
                     },
                     new int[] {5, 6, 7, 8, 9},
-                    350, offset
+                    350, 3, 3, offset
                 );
 
                 // House K
@@ -671,7 +664,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Gummy", "Pandan")
                     },
                     new int[] {10, 10, 10, 10},
-                    400, offset
+                    400, 3, 3, offset
                 );
 
                 // House L
@@ -682,7 +675,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Polvoron", "Ube")
                     },
                     new int[] {10, 10, 10},
-                    300, offset
+                    300, 3, 3, offset
                 );
 
                 // House M
@@ -693,7 +686,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Polvoron", "Pandan")
                     },
                     new int[] {10, 10, 10},
-                    300, offset
+                    300, 3, 3, offset
                 );
                 break;
 
@@ -707,7 +700,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Lollipop", "Tablea")
                     },
                     new int[] {16, 3, 3, 3},
-                    250, offset
+                    250, 4, 4, offset
                 );
 
                 // House O
@@ -716,7 +709,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Candy Cane")
                     },
                     new int[] {100},
-                    1000, offset
+                    1000, 4, 4, offset
                 );
 
                 // House P
@@ -729,7 +722,7 @@ public class Game implements java.io.Serializable {
                         new Candy("Polvoron", "Macapuno")
                     },
                     new int[] {5, 5, 5, 5, 5},
-                    250, offset
+                    250, 4, 4, offset
                 );
                 break;
         }
@@ -745,11 +738,14 @@ public class Game implements java.io.Serializable {
      * @param candies the candies required by the house
      * @param quantities the required quantity of each candy
      * @param xp the XP reward for completing the order
+     * @param introducedRank the star rank at which the house is introduced
+     * @param accomplishableRank the star rank at which its order can be completed
      * @param offset the coordinate adjustment caused by world expansion
      */
     private void placeHouse(String name, int row, int column,
                             Candy[] candies, int[] quantities,
-                            int xp, int offset) {
+                            int xp, int introducedRank,
+                            int accomplishableRank, int offset) {
 
         int actualRow = row + offset;
         int actualColumn = column + offset;
@@ -763,11 +759,86 @@ public class Game implements java.io.Serializable {
             xp
         );
 
-        // Assign the player level required to visit this house.
-        house.setUnlockLevel(currentHouseUnlockLevel);
+        house.setIntroducedRank(introducedRank);
+        house.setAccomplishableRank(accomplishableRank);
 
         world.addHouse(house);
         world.placeBuilding(house, actualRow, actualColumn);
+    }
+    
+    /**
+     * Restores house rank requirements for older saved games.
+     */
+    public void migrateHouseRanks() {
+
+        if (appendixGameData != null) {
+            for (AppendixGameData.HouseDefinition definition
+                    : appendixGameData.getHouses()) {
+
+                for (House house : world.getHouses()) {
+                    if (house.getName().equals(definition.getName())) {
+                        house.setIntroducedRank(
+                            definition.getIntroducedRank()
+                        );
+                        house.setAccomplishableRank(
+                            definition.getAccomplishableRank()
+                        );
+                    }
+                }
+            }
+            return;
+        }
+
+        for (House house : world.getHouses()) {
+            switch (house.getName()) {
+                case "House A":
+                case "House B":
+                    house.setIntroducedRank(0);
+                    house.setAccomplishableRank(0);
+                    break;
+
+                case "House C":
+                    house.setIntroducedRank(0);
+                    house.setAccomplishableRank(1);
+                    break;
+
+                case "House D":
+                    house.setIntroducedRank(1);
+                    house.setAccomplishableRank(4);
+                    break;
+
+                case "House E":
+                case "House F":
+                case "House H":
+                    house.setIntroducedRank(2);
+                    house.setAccomplishableRank(2);
+                    break;
+
+                case "House G":
+                    house.setIntroducedRank(2);
+                    house.setAccomplishableRank(4);
+                    break;
+
+                case "House I":
+                case "House J":
+                case "House K":
+                case "House L":
+                case "House M":
+                    house.setIntroducedRank(3);
+                    house.setAccomplishableRank(3);
+                    break;
+
+                case "House N":
+                case "House O":
+                case "House P":
+                    house.setIntroducedRank(4);
+                    house.setAccomplishableRank(4);
+                    break;
+
+                default:
+                    break;
+            }
+        }
     }
 
     // ==========================================

@@ -172,7 +172,7 @@ public class OrdersPanel extends JPanel {
         );
 
         JLabel levelValue = Ui.label(
-            "Level " + house.getUnlockLevel()
+            house.getAccomplishableRank() + "-Star Rank"
         );
         levelValue.setFont(new Font(
             "Segoe UI", Font.BOLD, 13

@@ -3,7 +3,6 @@ package view;
 
 import java.awt.*;
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 
 /**
  * Represents the game over screen displayed after the player

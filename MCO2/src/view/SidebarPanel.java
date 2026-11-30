@@ -88,6 +88,16 @@ public class SidebarPanel extends JPanel {
     }
 
     /**
+     * Returns the button used to switch between Travel mode
+     * and the navigation menu.
+     *
+     * @return the Travel mode button
+     */
+    public JButton getTravelButton() {
+        return travelButton;
+    }
+
+    /**
      * Creates and adds a navigation button to the sidebar.
      * Configures the button's appearance and associates it with the
      * specified action. When clicked, the action is executed and the
@@ -137,8 +147,8 @@ public class SidebarPanel extends JPanel {
 
     /**
      * Updates the sidebar according to the current game mode.
-     * Hides the navigation options during Travel mode and displays
-     * them when the player exits Travel mode.
+     * Hides the sidebar during Travel mode and displays
+     * the navigation options when Travel mode is exited.
      * Also updates the Travel mode button's label.
      *
      * @param travelMode true if the player is in Travel mode;
@@ -148,15 +158,10 @@ public class SidebarPanel extends JPanel {
         this.travelMode = travelMode;
 
         navigationPanel.setVisible(!travelMode);
+        setVisible(!travelMode);
 
         travelButton.setText(
             travelMode ? "EXIT TRAVEL" : "RETURN TO TRAVEL"
-        );
-
-        setPreferredSize(
-            travelMode
-                ? new Dimension(145, 0)
-                : new Dimension(220, 0)
         );
 
         revalidate();

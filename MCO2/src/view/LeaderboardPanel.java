@@ -64,7 +64,7 @@ public class LeaderboardPanel extends JPanel {
         this.controller = controller;
 
         setLayout(new BorderLayout(18, 18));
-        setBackground(Ui.CREAM);
+        setBackground(Ui.BACKGROUND);
         setBorder(new EmptyBorder(25, 28, 25, 28));
 
         // HEADER
@@ -105,15 +105,20 @@ public class LeaderboardPanel extends JPanel {
 
         JTable table = new JTable(model);
 
+        Color tableBackground = new Color(48, 33, 55);
+        Color alternateRow = new Color(57, 40, 65);
+        Color headerBackground = new Color(39, 25, 46);
+        Color selectedBackground = new Color(112, 57, 91);
+
         table.setRowHeight(55);
         table.setFont(Ui.BODY);
-        table.setForeground(Ui.DARK);
-        table.setBackground(Color.WHITE);
-        table.setSelectionBackground(Ui.BLUSH);
-        table.setSelectionForeground(Ui.DARK);
+        table.setForeground(Color.WHITE);
+        table.setBackground(tableBackground);
+        table.setSelectionBackground(selectedBackground);
+        table.setSelectionForeground(Color.WHITE);
         table.setShowVerticalLines(false);
         table.setShowHorizontalLines(true);
-        table.setGridColor(Ui.BORDER);
+        table.setGridColor(new Color(83, 62, 91));
         table.setFillsViewportHeight(true);
         table.setIntercellSpacing(new Dimension(0, 1));
         table.setFocusable(false);
@@ -126,12 +131,17 @@ public class LeaderboardPanel extends JPanel {
         table.getTableHeader().setFont(
             new Font("Segoe UI", Font.BOLD, 11)
         );
-        table.getTableHeader().setForeground(Ui.MUTED);
-        table.getTableHeader().setBackground(Ui.BLUSH);
+        table.getTableHeader().setForeground(
+            new Color(220, 194, 218)
+        );
+        table.getTableHeader().setBackground(headerBackground);
         table.getTableHeader().setPreferredSize(
             new Dimension(0, 44)
         );
         table.getTableHeader().setReorderingAllowed(false);
+        table.getTableHeader().setBorder(
+            BorderFactory.createEmptyBorder()
+        );
 
         // COLUMN WIDTHS
         table.getColumnModel().getColumn(0).setPreferredWidth(65);
@@ -173,25 +183,23 @@ public class LeaderboardPanel extends JPanel {
                 if (!isSelected) {
                     if (row == 0) {
                         component.setBackground(
-                            new Color(255, 244, 214)
+                            new Color(91, 62, 91)
                         );
                     } else if (row == 1) {
                         component.setBackground(
-                            new Color(239, 239, 245)
+                            new Color(70, 54, 78)
                         );
                     } else if (row == 2) {
                         component.setBackground(
-                            new Color(250, 231, 218)
+                            new Color(81, 55, 70)
                         );
                     } else if (row % 2 == 0) {
-                        component.setBackground(Color.WHITE);
+                        component.setBackground(tableBackground);
                     } else {
-                        component.setBackground(
-                            new Color(255, 248, 251)
-                        );
+                        component.setBackground(alternateRow);
                     }
 
-                    component.setForeground(Ui.DARK);
+                    component.setForeground(Color.WHITE);
                 }
 
                 if (column == 0) {
@@ -216,9 +224,13 @@ public class LeaderboardPanel extends JPanel {
                 .setCellRenderer(renderer);
         }
 
+        // SCROLL PANE
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.setBackground(tableBackground);
+        scroll.getViewport().setBackground(tableBackground);
+        scroll.getVerticalScrollBar().setBackground(tableBackground);
+        scroll.getHorizontalScrollBar().setBackground(tableBackground);
 
         add(scroll, BorderLayout.CENTER);
 

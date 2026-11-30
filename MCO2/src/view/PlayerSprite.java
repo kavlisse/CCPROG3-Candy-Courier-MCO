@@ -126,22 +126,20 @@ public class PlayerSprite {
                 break;
         }
 
-        // Calculate the individual frame dimensions.
-        int frameWidth =
-            spriteSheet.getWidth() / COLUMNS;
+        // Calculate exact frame boundaries to avoid including
+        // pixels from neighboring animation rows or columns.
+        int x1 = column * spriteSheet.getWidth() / COLUMNS;
+        int x2 = (column + 1) * spriteSheet.getWidth() / COLUMNS;
 
-        int frameHeight =
-            spriteSheet.getHeight() / ROWS;
+        int y1 = row * spriteSheet.getHeight() / ROWS;
+        int y2 = (row + 1) * spriteSheet.getHeight() / ROWS;
 
-        int x = column * frameWidth;
-        int y = row * frameHeight;
-
-        // Return the selected sprite.
+        // Extract only the selected animation frame.
         return spriteSheet.getSubimage(
-            x,
-            y,
-            frameWidth,
-            frameHeight
+            x1,
+            y1,
+            x2 - x1,
+            y2 - y1
         );
     }
 

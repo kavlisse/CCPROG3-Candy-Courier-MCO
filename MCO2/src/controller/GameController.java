@@ -337,6 +337,21 @@ public class GameController {
         if (playerName != null) saveFileHandler.deleteSavedGame(playerName);
     }
 
+
+    /**
+     * Ends the current adventure and records the player's final statistics
+     * without deleting any previously saved adventure.
+     */
+    public void quitGameWithoutDeletingSave() {
+
+        if (game.getPlayer() == null || !game.isRunning()) {
+            return;
+        }
+
+        game.endGame();
+        saveFinalRecord();
+    }
+
     /** Clears the active in-memory session without recording it as completed. */
     public void resetSession() {
         game = new Game();
@@ -395,6 +410,8 @@ public class GameController {
         Game savedGame = saveFileHandler.loadGame(playerName);
         if (savedGame == null || savedGame.getPlayer() == null
                 || !savedGame.isRunning()) return false;
+        savedGame.migrateHouseRanks();
+
         game = savedGame;
         initializeGameControllers();
         recordSaved = false;
@@ -406,6 +423,8 @@ public class GameController {
         Game savedGame = saveFileHandler.loadGame();
         if (savedGame == null || savedGame.getPlayer() == null
                 || !savedGame.isRunning()) return false;
+        savedGame.migrateHouseRanks();
+
         game = savedGame;
         initializeGameControllers();
         recordSaved = false;

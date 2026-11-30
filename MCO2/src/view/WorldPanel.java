@@ -58,6 +58,10 @@ public class WorldPanel extends JPanel {
     private static final Color PLAYER =
         new Color(81, 47, 96);
 
+    /** Color used for the border around the player's current map tile. */
+    private static final Color PLAYER_BORDER =
+        new Color(255, 235, 245);
+
     /** Background color of the world map panel. */
     private static final Color BACKGROUND =
         new Color(29, 21, 38);
@@ -85,7 +89,7 @@ public class WorldPanel extends JPanel {
         setBackground(BACKGROUND);
 
         setBorder(BorderFactory.createEmptyBorder(
-            18, 18, 18, 18
+            10, 12, 10, 12
         ));
 
         // HEADER
@@ -94,7 +98,7 @@ public class WorldPanel extends JPanel {
         heading.setOpaque(false);
 
         heading.setBorder(BorderFactory.createEmptyBorder(
-            0, 4, 15, 4
+            0, 4, 5, 4
         ));
 
         JLabel title = new JLabel("WORLD MAP");
@@ -120,7 +124,7 @@ public class WorldPanel extends JPanel {
         ));
 
         headingText.add(title);
-        headingText.add(Box.createVerticalStrut(4));
+        headingText.add(Box.createVerticalStrut(2));
         headingText.add(subtitle);
 
         heading.add(
@@ -273,7 +277,7 @@ public class WorldPanel extends JPanel {
 
                     tileColor = PLAYER;
                     iconType = MapIcon.PLAYER;
-                    name = p.getName();
+                    name = "";
                 }
 
                 // CREATE TILE
@@ -322,40 +326,34 @@ public class WorldPanel extends JPanel {
                         BorderLayout.CENTER
                     );
 
-                    JLabel label = new JLabel(
-                        name,
-                        SwingConstants.CENTER
-                    );
+                    if (!isPlayer) {
 
-                    label.setFont(new Font(
-                        "Segoe UI", Font.BOLD, 10
-                    ));
+                        JLabel label = new JLabel(
+                            name,
+                            SwingConstants.CENTER
+                        );
 
-                    label.setForeground(
-                        isPlayer
-                            ? Color.WHITE
-                            : ICON_DARK
-                    );
+                        label.setFont(new Font(
+                            "Segoe UI", Font.BOLD, 10
+                        ));
 
-                    tile.add(
-                        label,
-                        BorderLayout.SOUTH
-                    );
+                        label.setForeground(ICON_DARK);
+
+                        tile.add(
+                            label,
+                            BorderLayout.SOUTH
+                        );
+                    }
                 }
 
                 // PLAYER HIGHLIGHT
 
                 if (isPlayer) {
 
+                    tile.setMargin(new Insets(0, 0, 0, 0));
+
                     tile.setBorder(
-                        BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(
-                                Ui.GOLD, 3
-                            ),
-                            BorderFactory.createEmptyBorder(
-                                7, 4, 7, 4
-                            )
-                        )
+                        BorderFactory.createLineBorder(PLAYER_BORDER, 2)
                     );
                 }
 
@@ -428,11 +426,11 @@ public class WorldPanel extends JPanel {
             this.direction = direction;
 
             setPreferredSize(
-                new Dimension(76, 82)
+                new Dimension(76, 76)
             );
 
             setMinimumSize(
-                new Dimension(70, 76)
+                new Dimension(40, 40)
             );
 
             setOpaque(false);
@@ -612,7 +610,8 @@ public class WorldPanel extends JPanel {
         /**
          * Draws the player's courier sprite using the current animation
          * frame and facing direction retrieved from PlayerSprite.
-         * If the requested sprite frame is unavailable, no image is drawn.
+         * Removes transparent padding before scaling the sprite to make
+         * the character more visible while preserving its proportions.
          *
          * @param g2 the Graphics2D context used for drawing the sprite
          * @param cx the horizontal center coordinate of the icon
@@ -623,28 +622,76 @@ public class WorldPanel extends JPanel {
             int cx,
             int cy
         ) {
-
-            BufferedImage frame =
-                PlayerSprite.getFrame(
-                    direction,
-                    animationFrame
-                );
+            BufferedImage frame = PlayerSprite.getFrame(
+                direction,
+                animationFrame
+            );
 
             if (frame == null) {
                 return;
             }
 
-            int width = 76;
-            int height = 82;
+            // Find the visible boundaries of the sprite
+            int minX = frame.getWidth();
+            int minY = frame.getHeight();
+            int maxX = -1;
+            int maxY = -1;
+
+            for (int y = 0; y < frame.getHeight(); y++) {
+                for (int x = 0; x < frame.getWidth(); x++) {
+
+                    int alpha = (frame.getRGB(x, y) >>> 24) & 0xFF;
+
+                    if (alpha > 10) {
+                        minX = Math.min(minX, x);
+                        minY = Math.min(minY, y);
+                        maxX = Math.max(maxX, x);
+                        maxY = Math.max(maxY, y);
+                    }
+                }
+            }
+
+            if (maxX < minX || maxY < minY) {
+                return;
+            }
+
+            // Remove transparent padding
+            frame = frame.getSubimage(
+                minX,
+                minY,
+                maxX - minX + 1,
+                maxY - minY + 1
+            );
+
+            // Scale the sprite while preserving its proportions
+            int availableWidth = Math.max(1, getWidth() - 12);
+            int availableHeight = Math.max(1, getHeight() - 12);
+
+            double scale = Math.min(
+                (double) availableWidth / frame.getWidth(),
+                (double) availableHeight / frame.getHeight()
+            );
+
+            int width = Math.max(1, (int) (frame.getWidth() * scale));
+            int height = Math.max(1, (int) (frame.getHeight() * scale));
+
+            int x = cx - width / 2;
+            int y = cy - height / 2;
+
+            g2.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
+            );
 
             g2.drawImage(
                 frame,
-                cx - width / 2,
-                cy - height / 2,
+                x,
+                y,
                 width,
                 height,
                 null
             );
         }
-    }
+    }   
 }
+
