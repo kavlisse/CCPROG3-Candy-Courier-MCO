@@ -26,8 +26,14 @@ public class MainFrame extends JFrame {
     private final AppSettings settings;
     private final SettingsFileHandler settingsFileHandler;
 
+    private final HowToPlayPanel howToPlay;
+    private String pendingPlayerName;
+
     public MainFrame() {
         super("Candy Courier");
+
+        howToPlay = new HowToPlayPanel(this);
+        root.add(howToPlay, "howToPlay");
 
         settingsFileHandler =
             new SettingsFileHandler("settings.properties");
@@ -331,50 +337,124 @@ public class MainFrame extends JFrame {
         closeApplication();
     }
 
+
     private void closeApplication() {
 
-        if (controller.getGame().getPlayer() != null
-                && controller.getGame().isRunning()) {
+        boolean activeGame =
+            controller.getGame().getPlayer() != null
+            && controller.getGame().isRunning();
 
-            if (settings.isSaveContinueEnabled()) {
-
-                boolean confirmed = Ui.confirm(
-                    this,
-                    "SAVE AND EXIT",
-                    "Save your progress and exit? "
-                        + "You can continue this adventure later.",
-                    "SAVE AND EXIT",
-                    "KEEP PLAYING"
-                );
-
-                if (!confirmed) {
-                    return;
-                }
-
-                if (!controller.saveGame()) {
-                    Ui.message(this,
-                        "Your game could not be saved. Please try again.");
-                    return;
-                }
-
-            } else {
-
-                boolean confirmed = Ui.confirm(
-                    this,
-                    "EXIT WITHOUT SAVING",
-                    "Save and Continue is disabled. Your current "
-                        + "unsaved progress will be lost. "
-                        + "Existing saved adventures will remain.",
-                    "EXIT WITHOUT SAVING",
-                    "KEEP PLAYING"
-                );
-
-                if (!confirmed) {
-                    return;
-                }
-            }
+        // No active adventure: simply close the application.
+        if (!activeGame) {
+            dispose();
+            return;
         }
 
-        dispose();
+        if (settings.isSaveContinueEnabled()) {
+
+            String[] options = {
+                "SAVE AND EXIT",
+                "EXIT WITHOUT SAVING",
+                "KEEP PLAYING"
+            };
+
+            int choice = JOptionPane.showOptionDialog(
+                this,
+                "Would you like to save your current adventure before exiting?\n\n"
+                    + "Your progress will be lost if you exit without saving.",
+                "EXIT CANDY COURIER",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]
+            );
+
+            if (choice == 0) {
+
+                // Save the game and update leaderboard.
+                if (!controller.saveGame()) {
+                    Ui.message(
+                        this,
+                        "Your game could not be saved. Please try again."
+                    );
+                    return;
+                }
+
+                dispose();
+
+            } else if (choice == 1) {
+
+                // Do not save or update the leaderboard.
+                dispose();
+
+            } else {
+                // Keep playing or close the dialog.
+                return;
+            }
+
+        } else {
+
+            String[] options = {
+                "EXIT WITHOUT SAVING",
+                "KEEP PLAYING"
+            };
+
+            int choice = JOptionPane.showOptionDialog(
+                this,
+                "Save and Continue is disabled.\n\n"
+                    + "Your current unsaved progress will be lost.",
+                "EXIT CANDY COURIER",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.WARNING_MESSAGE,
+                null,
+                options,
+                options[0]
+            );
+
+            if (choice == 0) {
+                dispose();
+            }
+        }
     }
+
+
+    // ==========================================
+    // HOW TO PLAY
+    // ==========================================
+
+    public void showHowToPlay(String playerName) {
+        pendingPlayerName = playerName;
+        cards.show(root, "howToPlay");
+    }
+
+    // Opens the instructions from the main menu.
+    public void showHowToPlay() {
+        pendingPlayerName = null;
+        cards.show(root, "howToPlay");
+    }
+
+    // Called when the player clicks LET'S PLAY.
+    public void startAdventureAfterInstructions() {
+
+        if (pendingPlayerName != null) {
+            String name = pendingPlayerName;
+            pendingPlayerName = null;
+            startGame(name);
+        } else {
+            showMenu();
+        }
+    }
+
+    // Handles the BACK button.
+    public void backFromHowToPlay() {
+
+        if (pendingPlayerName != null) {
+            pendingPlayerName = null;
+            showSetup();
+        } else {
+            showMenu();
+        }
+    }
+
 }

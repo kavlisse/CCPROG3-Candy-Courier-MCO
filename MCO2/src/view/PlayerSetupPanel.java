@@ -69,7 +69,7 @@ public class PlayerSetupPanel extends JPanel {
                 return;
             }
 
-            frame.startGame(n);
+            frame.showHowToPlay(n);
         });
 
         name.addActionListener(e -> begin.doClick());

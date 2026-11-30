@@ -91,6 +91,7 @@ public class GamePanel extends JPanel {
         ));
 
         // SAVE GAME BUTTON
+
         saveButton = Ui.secondaryButton("SAVE GAME");
         saveButton.setPreferredSize(new Dimension(130, 34));
         saveButton.setVisible(frame.isSaveContinueEnabled());
@@ -114,6 +115,7 @@ public class GamePanel extends JPanel {
         });
 
         // QUIT ADVENTURE BUTTON
+
         JButton quitButton =
             Ui.secondaryButton("QUIT ADVENTURE");
 
@@ -129,7 +131,6 @@ public class GamePanel extends JPanel {
 
         rightControls.setOpaque(false);
 
-        rightControls.add(controls);
         rightControls.add(saveButton);
         rightControls.add(quitButton);
 
@@ -162,6 +163,8 @@ public class GamePanel extends JPanel {
 
         bind(input, actions, KeyEvent.VK_RIGHT, "right", "right");
         bind(input, actions, KeyEvent.VK_D, "d", "right");
+
+        // SPACE AND ENTER TO INTERACT
 
         input.put(
             KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0),
@@ -207,6 +210,9 @@ public class GamePanel extends JPanel {
 
         if (controller.movePlayer(direction)) {
 
+            // Update the sprite's facing direction.
+            worldPanel.setPlayerDirection(direction);
+
             status.setText(
                 "You moved " + direction.toUpperCase() + "."
             );
@@ -214,6 +220,7 @@ public class GamePanel extends JPanel {
             refreshAll();
 
         } else {
+
             status.setText("You cannot move that way.");
         }
     }

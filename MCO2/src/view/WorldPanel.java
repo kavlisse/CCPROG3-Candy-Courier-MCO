@@ -2,6 +2,7 @@
 package view;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import javax.swing.*;
 
 import controller.GameController;
@@ -12,6 +13,12 @@ public class WorldPanel extends JPanel {
     private final GamePanel parent;
     private final GameController controller;
     private final JPanel grid = new JPanel();
+
+    private String playerDirection = "down";
+
+    // PLAYER ANIMATION
+    private int animationFrame = 0;
+    private Timer animationTimer;
 
     private static final Color GRASS =
         new Color(119, 176, 111);
@@ -120,6 +127,39 @@ public class WorldPanel extends JPanel {
         add(mapContainer, BorderLayout.CENTER);
     }
 
+    // UPDATE PLAYER DIRECTION AND ANIMATION
+
+    public void setPlayerDirection(String direction) {
+
+        playerDirection = direction;
+
+        if (animationTimer != null && animationTimer.isRunning()) {
+            animationTimer.stop();
+        }
+
+        animationFrame = 0;
+
+        final int[] framesPlayed = {0};
+
+        animationTimer = new Timer(120, e -> {
+
+            animationFrame++;
+            framesPlayed[0]++;
+
+            grid.repaint();
+
+            if (framesPlayed[0] >= 3) {
+                animationTimer.stop();
+                animationFrame = 0;
+                grid.repaint();
+            }
+        });
+
+        animationTimer.start();
+    }
+
+    // REFRESH MAP
+
     public void refresh() {
 
         grid.removeAll();
@@ -157,9 +197,6 @@ public class WorldPanel extends JPanel {
                 String name = "";
 
                 // BUILDING TYPES
-
-                // Check PlayerHome first in case
-                // it inherits from House.
 
                 if (building instanceof PlayerHome) {
 
@@ -221,11 +258,14 @@ public class WorldPanel extends JPanel {
                     )
                 );
 
-                // ONLY DISPLAY ICONS FOR ACTUAL OBJECTS
+                // DISPLAY ICONS
 
                 if (iconType != MapIcon.NONE) {
 
-                    MapIcon icon = new MapIcon(iconType);
+                    MapIcon icon = new MapIcon(
+                        iconType,
+                        isPlayer ? playerDirection : "down"
+                    );
 
                     tile.add(
                         icon,
@@ -292,10 +332,10 @@ public class WorldPanel extends JPanel {
     }
 
     // ==========================================
-    // CUSTOM DRAWN MAP ICONS
+    // CUSTOM MAP ICONS
     // ==========================================
 
-    private static class MapIcon extends JComponent {
+    private class MapIcon extends JComponent {
 
         static final int NONE = 0;
         static final int FACTORY = 1;
@@ -304,17 +344,19 @@ public class WorldPanel extends JPanel {
         static final int PLAYER = 4;
 
         private final int type;
+        private final String direction;
 
-        MapIcon(int type) {
+        MapIcon(int type, String direction) {
 
             this.type = type;
+            this.direction = direction;
 
             setPreferredSize(
-                new Dimension(44, 44)
+                new Dimension(76, 82)
             );
 
             setMinimumSize(
-                new Dimension(35, 35)
+                new Dimension(70, 76)
             );
 
             setOpaque(false);
@@ -331,6 +373,11 @@ public class WorldPanel extends JPanel {
             g2.setRenderingHint(
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BILINEAR
             );
 
             int cx = getWidth() / 2;
@@ -460,7 +507,7 @@ public class WorldPanel extends JPanel {
             );
         }
 
-        // PLAYER ICON
+        // BLUE COURIER SPRITE
 
         private void drawPlayer(
             Graphics2D g2,
@@ -468,35 +515,26 @@ public class WorldPanel extends JPanel {
             int cy
         ) {
 
-            // Head
+            BufferedImage frame =
+                PlayerSprite.getFrame(
+                    direction,
+                    animationFrame
+                );
 
-            g2.setColor(
-                new Color(255, 218, 157)
-            );
+            if (frame == null) {
+                return;
+            }
 
-            g2.fillOval(
-                cx - 9, cy - 19,
-                18, 18
-            );
+            int width = 76;
+            int height = 82;
 
-            // Body
-
-            g2.setColor(Ui.GOLD);
-
-            g2.fillRoundRect(
-                cx - 13, cy,
-                26, 19,
-                7, 7
-            );
-
-            // Shirt detail
-
-            g2.setColor(Color.WHITE);
-
-            g2.fillRoundRect(
-                cx - 5, cy + 4,
-                10, 9,
-                3, 3
+            g2.drawImage(
+                frame,
+                cx - width / 2,
+                cy - height / 2,
+                width,
+                height,
+                null
             );
         }
     }

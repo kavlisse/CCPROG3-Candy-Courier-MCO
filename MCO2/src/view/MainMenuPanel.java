@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.*;
@@ -19,7 +20,7 @@ public class MainMenuPanel extends JPanel {
 
         JPanel card = Ui.darkCard();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setPreferredSize(new Dimension(570, 660));
+        card.setPreferredSize(new Dimension(570, 710));
 
         JLabel decoration = new JLabel(
             "🍬     ✦     🍓     ✦     🍬"
@@ -53,11 +54,14 @@ public class MainMenuPanel extends JPanel {
         JButton start = Ui.button("START ADVENTURE  →");
         continueButton = Ui.secondaryButton("CONTINUE ADVENTURE");
         JButton scores = Ui.secondaryButton("LEADERBOARD");
+        JButton howToPlay = Ui.secondaryButton("HOW TO PLAY");
         JButton settings = Ui.secondaryButton("SETTINGS");
         JButton exit = Ui.darkButton("EXIT GAME");
 
         for (JButton button : new JButton[]{
-                start, continueButton, scores, settings, exit}) {
+                start, continueButton, scores,
+                howToPlay, settings, exit}) {
+
             button.setAlignmentX(Component.CENTER_ALIGNMENT);
             button.setMaximumSize(new Dimension(340, 46));
             button.setPreferredSize(new Dimension(340, 46));
@@ -79,6 +83,8 @@ public class MainMenuPanel extends JPanel {
         card.add(continueButton);
         card.add(Box.createVerticalStrut(10));
         card.add(scores);
+        card.add(Box.createVerticalStrut(10));
+        card.add(howToPlay);
         card.add(Box.createVerticalStrut(10));
         card.add(settings);
         card.add(Box.createVerticalStrut(10));
@@ -105,6 +111,7 @@ public class MainMenuPanel extends JPanel {
 
         continueButton.addActionListener(e -> frame.continueGame());
         scores.addActionListener(e -> frame.showLeaderboard());
+        howToPlay.addActionListener(e -> frame.showHowToPlay());
         settings.addActionListener(e -> frame.showSettings());
         exit.addActionListener(e -> frame.exitApplication());
 
