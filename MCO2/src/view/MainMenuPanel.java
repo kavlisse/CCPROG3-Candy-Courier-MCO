@@ -11,7 +11,7 @@ import javax.swing.*;
  * and exiting the game.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 public class MainMenuPanel extends JPanel {
 

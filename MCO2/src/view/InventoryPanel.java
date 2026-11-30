@@ -15,7 +15,7 @@ import model.Candy;
  * to select and discard multiple candy items.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 public class InventoryPanel extends JPanel {
 

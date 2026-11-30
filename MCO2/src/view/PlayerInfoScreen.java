@@ -12,7 +12,9 @@ import model.Player;
  * Displays the courier's profile and current adventure statistics.
  * Shows the player's identity, experience, star rank, steps taken,
  * inventory capacity, world size, current location, and movement abilities.
- */
+ * @author Katelyn and Shaira
+ * @version 3.0 
+*/ 
 class PlayerInfoScreen extends JPanel {
 
     /** The game controller used to retrieve player and game information. */

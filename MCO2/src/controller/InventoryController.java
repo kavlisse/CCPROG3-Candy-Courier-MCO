@@ -13,13 +13,12 @@ import model.Candy;
  * including viewing and discarding candies.
  *
  * @author Katelyn and Shaira
- * @version 1.0
+ * @version 3.0
  */
 public class InventoryController {
 
     /** The game being controlled. */
     private Game game;
-
 
     /**
      * Constructs an InventoryController for the specified game.

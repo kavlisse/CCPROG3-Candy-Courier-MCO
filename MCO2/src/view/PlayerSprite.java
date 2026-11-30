@@ -9,7 +9,9 @@ import javax.imageio.ImageIO;
  * Handles the loading and extraction of the courier's animation sprites.
  * Loads the player sprite sheet and retrieves individual animation frames
  * based on the courier's movement direction and current animation frame.
- */
+ * @author Katelyn and Shaira
+ * @version 3.0 
+*/
 public class PlayerSprite {
 
     /** The loaded sprite sheet containing all player animation frames. */

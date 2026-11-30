@@ -17,7 +17,7 @@ import persistence.SettingsFileHandler;
  * settings, saved adventures, leaderboard, and application exit process.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 public class MainFrame extends JFrame {
 

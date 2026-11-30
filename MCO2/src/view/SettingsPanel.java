@@ -7,7 +7,9 @@ import javax.swing.*;
 /**
  * Allows players to enable or disable optional application features.
  * Core Candy Courier rules remain unchanged when optional features are off.
- */
+ * @author Katelyn and Shaira
+ * @version 3.0 
+*/
 public class SettingsPanel extends JPanel {
 
     /** The main application frame used to access settings and navigate between screens. */

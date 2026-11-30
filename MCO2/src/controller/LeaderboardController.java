@@ -12,7 +12,7 @@ import persistence.LeaderboardFileHandler;
  * the leaderboard model with the file handler.
  *
  * @author Katelyn and Shaira
- * @version 1.0
+ * @version 3.0
  */
 public class LeaderboardController {
 

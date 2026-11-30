@@ -5,7 +5,7 @@
  * Displays matching factories and their available candy varieties.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 package view;
 

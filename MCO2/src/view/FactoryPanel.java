@@ -17,7 +17,7 @@ import model.Candy;
  * updates the factory's production grid after collecting candies.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 public class FactoryPanel {
 

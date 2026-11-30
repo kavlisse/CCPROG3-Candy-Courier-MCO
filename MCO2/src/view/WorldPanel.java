@@ -13,6 +13,8 @@ import model.*;
  * with their current location.
  * Handles map generation, building icons, player positioning,
  * directional movement, and player sprite animation.
+ * @author Katelyn and Shaira
+ * @version 3.0 s
  */
 public class WorldPanel extends JPanel {
 

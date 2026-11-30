@@ -10,7 +10,9 @@ import persistence.GameSaveFileHandler.SaveSlotInfo;
  * Lets the player choose which locally saved adventure to resume or delete.
  * Displays saved courier profiles along with their progress and last saved
  * information, allowing the player to continue or permanently delete a save.
- */
+ * @author Katelyn and Shaira
+ * @version 3.0 
+*/
 public class SaveSelectionPanel extends JPanel {
 
     /** The main application frame used for navigation and save operations. */

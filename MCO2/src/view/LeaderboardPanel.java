@@ -17,7 +17,7 @@ import model.PlayerRecord;
  * star rank, days spent, and total steps.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 public class LeaderboardPanel extends JPanel {
 

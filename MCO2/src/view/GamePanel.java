@@ -14,7 +14,7 @@ import model.*;
  * keyboard controls, movement, and interactions with world locations.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 public class GamePanel extends JPanel {
 

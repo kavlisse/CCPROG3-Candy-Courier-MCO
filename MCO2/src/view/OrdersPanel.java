@@ -13,6 +13,8 @@ import model.House;
  * Displays the delivery orders available to the player.
  * Shows each house's delivery requirements, required player level,
  * candy collection progress, completion status, and experience reward.
+ * @author Katelyn and Shaira
+ * @version 3.0
  */
 public class OrdersPanel extends JPanel {
 

@@ -10,7 +10,7 @@ import javax.swing.*;
  * adventure management, and progress-saving features.
  *
  * @author Katelyn and Shaira
- * @version 1.1
+ * @version 3.0
  */
 public class HowToPlayPanel extends JPanel {
 

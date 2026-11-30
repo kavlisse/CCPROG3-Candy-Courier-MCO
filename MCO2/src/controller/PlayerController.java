@@ -10,7 +10,7 @@ import model.Building;
  * within the game world.
  *
  * @author Katelyn and Shaira
- * @version 1.0
+ * @version 3.0
  */
 public class PlayerController {
 

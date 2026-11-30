@@ -11,7 +11,9 @@ import javax.swing.*;
  * Provides buttons for accessing the world, inventory, delivery orders,
  * candy search, player profile, and main menu screens.
  * Highlights the currently selected navigation option.
- */
+ * @author Katelyn and Shaira
+ * @version 3.0 
+*/
 public class SidebarPanel extends JPanel {
 
     /** Stores the navigation buttons using their labels as keys. */

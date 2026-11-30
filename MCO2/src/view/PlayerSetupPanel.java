@@ -8,6 +8,8 @@ import javax.swing.*;
  * Displays the player setup screen where the player creates their courier.
  * Allows the player to enter a character name before proceeding
  * to the How to Play instructions.
+ * @author Katelyn and Shaira
+ * @version 3.0
  */
 public class PlayerSetupPanel extends JPanel {
 

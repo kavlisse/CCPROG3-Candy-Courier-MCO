@@ -10,6 +10,9 @@ import model.Player;
  * Displays the player's current adventure information and statistics.
  * Shows the player's name, star rank, experience points, progress toward
  * the next rank, inventory capacity, current day, and total steps taken.
+ *
+ * @author Katelyn and Shaira
+ * @version 3.0
  */
 public class PlayerInfoPanel extends JPanel {
 

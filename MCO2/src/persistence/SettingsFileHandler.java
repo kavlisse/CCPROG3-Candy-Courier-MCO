@@ -1,3 +1,4 @@
+
 package persistence;
 
 import java.io.FileInputStream;
@@ -23,6 +24,10 @@ public class SettingsFileHandler {
         this.filePath = filePath;
     }
 
+    // ==========================================
+    // LOAD SETTINGS
+    // ==========================================
+
     /**
      * Loads saved settings. Default settings are used if no file exists.
      *
@@ -44,6 +49,10 @@ public class SettingsFileHandler {
 
         return settings;
     }
+
+    // ==========================================
+    // SAVE SETTINGS
+    // ==========================================
 
     /**
      * Saves the current settings.

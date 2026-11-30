@@ -33,6 +33,10 @@ public class LeaderboardFileHandler {
         this.filePath = filePath;
     }
 
+    // ==========================================
+    // LOAD LEADERBOARD RECORDS
+    // ==========================================
+
     /**
      * Loads leaderboard records from the text file.
      * Each valid record is parsed into a PlayerRecord object.
@@ -87,6 +91,10 @@ public class LeaderboardFileHandler {
 
         return records;
     }
+
+    // ==========================================
+    // SAVE LEADERBOARD RECORDS
+    // ==========================================
 
     /**
      * Saves the provided leaderboard records to the text file.
