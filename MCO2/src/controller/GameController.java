@@ -316,7 +316,6 @@ public class GameController {
 
         game.endGame();
         saveFinalRecord();
-        saveFileHandler.deleteSavedGame();
     }
 
 

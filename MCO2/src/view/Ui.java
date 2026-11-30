@@ -306,9 +306,9 @@ final class Ui {
                 RenderingHints.VALUE_ANTIALIAS_ON
             );
 
-            Color fill = !isEnabled()
-                ? BORDER
-                : hovered ? base.brighter() : base;
+            Color fill = (isEnabled() && hovered)
+                ? base.brighter()
+                : base;
 
             g2.setColor(fill);
             g2.fillRoundRect(
@@ -318,6 +318,9 @@ final class Ui {
             g2.dispose();
 
             setForeground(isEnabled() ? foreground : MUTED);
+            setCursor(Cursor.getPredefinedCursor(
+                isEnabled() ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR
+            ));
             super.paintComponent(g);
         }
     }

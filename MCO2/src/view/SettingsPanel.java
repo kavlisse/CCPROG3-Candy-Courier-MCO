@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.*;
@@ -38,24 +39,13 @@ public class SettingsPanel extends JPanel {
         title.setFont(new Font("Segoe UI", Font.BOLD, 30));
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel explanation = new JLabel(
-            "These options do not change the required game rules."
-        );
-        explanation.setForeground(new Color(202, 185, 207));
-        explanation.setFont(Ui.BODY);
-        explanation.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel baseRulesNote = new JLabel(
-            "Rank thresholds, inventory limits, factory contents, and all 16 house orders stay unchanged."
-        );
-        styleDescription(baseRulesNote);
-
         appendixFileIO = new JCheckBox(
             "Load Factory and House Data from Appendix Text Files"
         );
         styleCheckBox(appendixFileIO);
         appendixFileIO.setSelected(
-            frame.getSettings().isAppendixFileIOEnabled());
+            frame.getSettings().isAppendixFileIOEnabled()
+        );
 
         JLabel appendixDescription = new JLabel(
             "Applies to new adventures. When off, new games use built-in base definitions."
@@ -65,7 +55,8 @@ public class SettingsPanel extends JPanel {
         saveContinue = new JCheckBox("Enable Save and Continue");
         styleCheckBox(saveContinue);
         saveContinue.setSelected(
-            frame.getSettings().isSaveContinueEnabled());
+            frame.getSettings().isSaveContinueEnabled()
+        );
 
         JLabel saveDescription = new JLabel(
             "When off, Save and Continue controls are hidden and active progress is not saved on exit."
@@ -78,34 +69,39 @@ public class SettingsPanel extends JPanel {
         JButton save = Ui.button("SAVE SETTINGS");
         JButton cancel = Ui.darkButton("BACK TO MENU");
 
-        for (JButton button : new JButton[]{viewAppendixE, save, cancel}) {
-            button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        for (JButton button : new JButton[]{
+            viewAppendixE, save, cancel
+        }) {
+            button.setAlignmentX(Component.CENTER_ALIGNMENT);
             button.setMaximumSize(new Dimension(360, 42));
+            button.setPreferredSize(new Dimension(360, 42));
         }
 
         card.add(eyebrow);
         card.add(Box.createVerticalStrut(8));
         card.add(title);
-        card.add(Box.createVerticalStrut(9));
-        card.add(explanation);
-        card.add(Box.createVerticalStrut(5));
-        card.add(baseRulesNote);
-        card.add(Box.createVerticalStrut(23));
+        card.add(Box.createVerticalStrut(32));
+
         card.add(appendixFileIO);
         card.add(Box.createVerticalStrut(4));
         card.add(appendixDescription);
         card.add(Box.createVerticalStrut(22));
+
         card.add(saveContinue);
         card.add(Box.createVerticalStrut(4));
         card.add(saveDescription);
-        card.add(Box.createVerticalStrut(25));
+        card.add(Box.createVerticalStrut(35));
+
         card.add(viewAppendixE);
         card.add(Box.createVerticalStrut(18));
         card.add(save);
         card.add(Box.createVerticalStrut(10));
         card.add(cancel);
 
-        viewAppendixE.addActionListener(e -> frame.showAppendixEVisualNotes());
+        viewAppendixE.addActionListener(
+            e -> frame.showAppendixEVisualNotes()
+        );
+
         save.addActionListener(e -> {
             frame.updateSettings(
                 appendixFileIO.isSelected(),
@@ -113,6 +109,7 @@ public class SettingsPanel extends JPanel {
             );
             frame.showMenu();
         });
+
         cancel.addActionListener(e -> frame.showMenu());
 
         add(card);
