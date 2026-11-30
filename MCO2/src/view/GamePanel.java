@@ -28,9 +28,11 @@ public class GamePanel extends JPanel {
 
     private final SidebarPanel sidebar;
     private final JLabel status = new JLabel("Explore the world!");
+
     private JButton saveButton;
 
     public GamePanel(MainFrame frame, GameController controller) {
+
         this.frame = frame;
         this.controller = controller;
 
@@ -61,8 +63,14 @@ public class GamePanel extends JPanel {
         installKeys();
     }
 
+    // ==========================================
+    // BOTTOM BAR
+    // ==========================================
+
     private JPanel createBottomBar() {
+
         JPanel bottom = new JPanel(new BorderLayout());
+
         bottom.setBackground(Ui.BACKGROUND);
         bottom.setBorder(BorderFactory.createEmptyBorder(
             12, 20, 12, 20
@@ -82,27 +90,48 @@ public class GamePanel extends JPanel {
             "Segoe UI", Font.PLAIN, 10
         ));
 
+        // SAVE GAME BUTTON
         saveButton = Ui.secondaryButton("SAVE GAME");
         saveButton.setPreferredSize(new Dimension(130, 34));
         saveButton.setVisible(frame.isSaveContinueEnabled());
+
         saveButton.addActionListener(e -> {
+
             if (!frame.isSaveContinueEnabled()) {
-                Ui.message(this, "Save and Continue is currently disabled in Settings.");
+                Ui.message(this,
+                    "Save and Continue is currently disabled in Settings.");
                 return;
             }
+
             if (controller.saveGame()) {
-                status.setText("Progress saved. You can continue later!");
+                status.setText(
+                    "Progress saved. You can continue later!"
+                );
             } else {
-                Ui.message(this, "Your game could not be saved. Please try again.");
+                Ui.message(this,
+                    "Your game could not be saved. Please try again.");
             }
         });
+
+        // QUIT ADVENTURE BUTTON
+        JButton quitButton =
+            Ui.secondaryButton("QUIT ADVENTURE");
+
+        quitButton.setPreferredSize(new Dimension(160, 34));
+
+        quitButton.addActionListener(e ->
+            frame.quitAdventure()
+        );
 
         JPanel rightControls = new JPanel(
             new FlowLayout(FlowLayout.RIGHT, 12, 0)
         );
+
         rightControls.setOpaque(false);
+
         rightControls.add(controls);
         rightControls.add(saveButton);
+        rightControls.add(quitButton);
 
         bottom.add(status, BorderLayout.WEST);
         bottom.add(rightControls, BorderLayout.EAST);
@@ -110,7 +139,12 @@ public class GamePanel extends JPanel {
         return bottom;
     }
 
+    // ==========================================
+    // KEYBOARD CONTROLS
+    // ==========================================
+
     private void installKeys() {
+
         InputMap input = getInputMap(
             JComponent.WHEN_IN_FOCUSED_WINDOW
         );
@@ -154,6 +188,7 @@ public class GamePanel extends JPanel {
         String name,
         String direction
     ) {
+
         input.put(KeyStroke.getKeyStroke(key, 0), name);
 
         actions.put(name, new AbstractAction() {
@@ -164,19 +199,31 @@ public class GamePanel extends JPanel {
         });
     }
 
+    // ==========================================
+    // MOVEMENT
+    // ==========================================
+
     private void move(String direction) {
+
         if (controller.movePlayer(direction)) {
+
             status.setText(
                 "You moved " + direction.toUpperCase() + "."
             );
+
             refreshAll();
+
         } else {
             status.setText("You cannot move that way.");
         }
     }
 
-    /** Updates optional controls after the player changes application settings. */
+    // ==========================================
+    // REFRESH
+    // ==========================================
+
     public void refreshOptionalFeatureSettings() {
+
         if (saveButton != null) {
             saveButton.setVisible(frame.isSaveContinueEnabled());
             revalidate();
@@ -185,6 +232,7 @@ public class GamePanel extends JPanel {
     }
 
     public void refreshAll() {
+
         Player p = controller.getGame().getPlayer();
 
         playerInfo.refresh(
@@ -198,6 +246,10 @@ public class GamePanel extends JPanel {
         searchPanel.refresh();
         profilePanel.refresh();
     }
+
+    // ==========================================
+    // CONTENT NAVIGATION
+    // ==========================================
 
     public void showWorld() {
         worldPanel.refresh();
@@ -234,12 +286,25 @@ public class GamePanel extends JPanel {
         status.setText("Your courier profile.");
     }
 
+    // ==========================================
+    // RETURN TO MENU
+    // ==========================================
+
     public void returnToMenu() {
+
         boolean confirmed = Ui.confirm(
             this,
-            "END ADVENTURE",
-            "Return to the main menu? Your current run will end and be recorded.",
-            "END GAME",
+            "RETURN TO MENU",
+
+            frame.isSaveContinueEnabled()
+                ? "Save your progress and return to the main menu?"
+                : "Save and Continue is disabled. Unsaved progress "
+                    + "will be lost. Existing saved adventures will remain.",
+
+            frame.isSaveContinueEnabled()
+                ? "SAVE AND RETURN"
+                : "RETURN",
+
             "KEEP PLAYING"
         );
 
@@ -248,23 +313,32 @@ public class GamePanel extends JPanel {
         }
     }
 
+    // ==========================================
+    // INTERACTIONS
+    // ==========================================
+
     public void interactCurrentLocation() {
+
         Building b = controller.getCurrentBuilding();
 
         if (b instanceof Factory) {
+
             FactoryPanel.showDialog(
                 frame,
                 controller,
                 (Factory) b
             );
+
             refreshAll();
 
         } else if (b instanceof House) {
+
             HousePanel.showDialog(
                 frame,
                 controller,
                 (House) b
             );
+
             refreshAll();
 
         } else if (b instanceof PlayerHome) {
@@ -284,6 +358,7 @@ public class GamePanel extends JPanel {
             }
 
         } else {
+
             status.setText(
                 "There is nothing to interact with here."
             );

@@ -70,7 +70,7 @@ public class GameController {
 
         this.game = game;
         this.leaderboardController = leaderboardController;
-        this.saveFileHandler = new GameSaveFileHandler("savegame.dat");
+        this.saveFileHandler = new GameSaveFileHandler("saves");
         this.appendixDataFileHandler = new AppendixDataFileHandler();
 
         initializeGameControllers();
@@ -111,9 +111,6 @@ public class GameController {
             return;
         }
 
-        // Starting a new adventure replaces any previous saved adventure.
-        saveFileHandler.deleteSavedGame();
-
         game.setAppendixGameData(null);
         if (useAppendixFiles) {
             AppendixGameData data = appendixDataFileHandler.loadAppendixData();
@@ -130,6 +127,25 @@ public class GameController {
 
         game.initializePlayer(playerName.trim());
         recordSaved = false;
+    }
+
+    /**
+     * Starts a new adventure. Existing saves are only replaced when explicitly confirmed.
+     */
+    public boolean startNewGame(String playerName, boolean useAppendixFiles,
+                                boolean overwriteExistingSave) {
+        if (playerName == null || playerName.trim().isEmpty()) return false;
+        String cleanName = playerName.trim();
+        if (saveFileHandler.hasSavedGame(cleanName) && !overwriteExistingSave) {
+            return false;
+        }
+        if (saveFileHandler.hasSavedGame(cleanName)) {
+            saveFileHandler.deleteSavedGame(cleanName);
+        }
+        game = new Game();
+        initializeGameControllers();
+        startGame(cleanName, useAppendixFiles);
+        return game.getPlayer() != null && game.isRunning();
     }
 
     /**
@@ -299,7 +315,9 @@ public class GameController {
 
         if (!game.isRunning()) {
             saveFinalRecord();
-            saveFileHandler.deleteSavedGame();
+            if (game.getPlayer() != null) {
+                saveFileHandler.deleteSavedGame(game.getPlayer().getName());
+            }
         }
     }
 
@@ -308,14 +326,21 @@ public class GameController {
      * Ends the game and saves the player's final record.
      */
     public void quitGame() {
-
         if (game.getPlayer() == null) {
             game.endGame();
             return;
         }
-
+        String playerName = game.getPlayer().getName();
         game.endGame();
         saveFinalRecord();
+        if (playerName != null) saveFileHandler.deleteSavedGame(playerName);
+    }
+
+    /** Clears the active in-memory session without recording it as completed. */
+    public void resetSession() {
+        game = new Game();
+        initializeGameControllers();
+        recordSaved = false;
     }
 
 
@@ -356,40 +381,79 @@ public class GameController {
      * @return true if the save was successful
      */
     public boolean saveGame() {
-        return saveFileHandler.saveGame(game);
-    }
 
-    /**
-     * Loads the previously saved active game and reconnects its controllers.
-     *
-     * @return true if a saved game was loaded successfully
-     */
-    public boolean loadSavedGame() {
-        Game savedGame = saveFileHandler.loadGame();
-
-        if (savedGame == null || savedGame.getPlayer() == null
-                || !savedGame.isRunning()) {
+        if (game.getPlayer() == null || !game.isRunning()) {
             return false;
         }
 
+        // First, save the active adventure.
+        if (!saveFileHandler.saveGame(game)) {
+            return false;
+        }
+
+        // Then, update the player's leaderboard record.
+        return updatePlayerLeaderboardRecord();
+    }
+
+    /**
+     * Updates the current player's leaderboard record.
+     * Existing records for the same player are replaced.
+     *
+     * @return true if the leaderboard record was saved successfully
+     */
+    private boolean updatePlayerLeaderboardRecord() {
+
+        if (game.getPlayer() == null) {
+            return false;
+        }
+
+        PlayerRecord record = new PlayerRecord(
+            game.getPlayer().getName(),
+            game.getPlayer().getStarRank(),
+            game.getDayNum(),
+            game.getPlayer().getTotalSteps()
+        );
+
+        return leaderboardController.savePlayerRecord(record);
+    }
+
+    public boolean loadSavedGame(String playerName) {
+        Game savedGame = saveFileHandler.loadGame(playerName);
+        if (savedGame == null || savedGame.getPlayer() == null
+                || !savedGame.isRunning()) return false;
         game = savedGame;
         initializeGameControllers();
         recordSaved = false;
         return true;
     }
 
-    /**
-     * Checks whether a saved game is available to continue.
-     *
-     * @return true if a save file exists
-     */
+    /** Compatibility method: loads the most recently saved adventure. */
+    public boolean loadSavedGame() {
+        Game savedGame = saveFileHandler.loadGame();
+        if (savedGame == null || savedGame.getPlayer() == null
+                || !savedGame.isRunning()) return false;
+        game = savedGame;
+        initializeGameControllers();
+        recordSaved = false;
+        return true;
+    }
+
     public boolean hasSavedGame() {
         return saveFileHandler.hasSavedGame();
     }
 
-    /**
-     * Recreates the controllers so that they reference the current Game.
-     */
+    public boolean hasSavedGame(String playerName) {
+        return saveFileHandler.hasSavedGame(playerName);
+    }
+
+    public boolean deleteSavedGame(String playerName) {
+        return saveFileHandler.deleteSavedGame(playerName);
+    }
+
+    public ArrayList<GameSaveFileHandler.SaveSlotInfo> getSavedGames() {
+        return saveFileHandler.getSavedGames();
+    }
+
     private void initializeGameControllers() {
         playerController = new PlayerController(game);
         factoryController = new FactoryController(game);

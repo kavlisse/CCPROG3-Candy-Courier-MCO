@@ -19,8 +19,21 @@ public class Leaderboard {
     }
 
     public void addRecord(PlayerRecord record) {
-        if (record == null) return;
+        if (record == null) {
+            return;
+        }
 
+        // Replace the existing record if this player is already listed.
+        for (int i = 0; i < records.size(); i++) {
+            if (records.get(i).getPlayerName()
+                    .equalsIgnoreCase(record.getPlayerName())) {
+                records.set(i, record);
+                sortRecords();
+                return;
+            }
+        }
+
+        // Otherwise, add a new player.
         records.add(record);
         sortRecords();
     }

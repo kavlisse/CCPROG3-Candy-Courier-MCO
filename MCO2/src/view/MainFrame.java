@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.*;
@@ -10,10 +11,6 @@ import model.*;
 import persistence.LeaderboardFileHandler;
 import persistence.SettingsFileHandler;
 
-/**
- * Main application window. Manages navigation between the GUI screens
- * and keeps optional feature settings separate from the core game model.
- */
 public class MainFrame extends JFrame {
 
     private final CardLayout cards = new CardLayout();
@@ -24,6 +21,7 @@ public class MainFrame extends JFrame {
     private final LeaderboardPanel leaderboard;
     private final MainMenuPanel menu;
     private final SettingsPanel settingsPanel;
+    private final SaveSelectionPanel saveSelection;
 
     private final AppSettings settings;
     private final SettingsFileHandler settingsFileHandler;
@@ -31,7 +29,9 @@ public class MainFrame extends JFrame {
     public MainFrame() {
         super("Candy Courier");
 
-        settingsFileHandler = new SettingsFileHandler("settings.properties");
+        settingsFileHandler =
+            new SettingsFileHandler("settings.properties");
+
         settings = settingsFileHandler.loadSettings();
 
         LeaderboardController lc = new LeaderboardController(
@@ -42,8 +42,11 @@ public class MainFrame extends JFrame {
         controller = new GameController(new Game(), lc);
 
         menu = new MainMenuPanel(this);
+
         PlayerSetupPanel setup = new PlayerSetupPanel(this);
+
         settingsPanel = new SettingsPanel(this);
+
         gameplay = new GamePanel(this, controller);
 
         leaderboard = new LeaderboardPanel(
@@ -51,15 +54,19 @@ public class MainFrame extends JFrame {
             this::showMenu
         );
 
+        saveSelection = new SaveSelectionPanel(this);
+
         root.add(menu, "menu");
         root.add(setup, "setup");
         root.add(gameplay, "game");
         root.add(leaderboard, "leaderboard");
         root.add(settingsPanel, "settings");
+        root.add(saveSelection, "saves");
 
         root.setBackground(Ui.BACKGROUND);
 
         setContentPane(root);
+
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 
         addWindowListener(new WindowAdapter() {
@@ -88,9 +95,17 @@ public class MainFrame extends JFrame {
         return settings.isSaveContinueEnabled();
     }
 
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
+
     public void showMenu() {
         menu.refreshButtons();
         cards.show(root, "menu");
+    }
+
+    public void refreshMenuButtons() {
+        menu.refreshButtons();
     }
 
     public void showSetup() {
@@ -106,15 +121,32 @@ public class MainFrame extends JFrame {
         cards.show(root, "leaderboard");
     }
 
-    public void updateSettings(boolean useAppendixFiles,
-                               boolean enableSaveContinue) {
+    public void showSaveSelection() {
+        if (!settings.isSaveContinueEnabled()) {
+            Ui.message(this,
+                "Save and Continue is currently disabled in Settings.");
+            return;
+        }
+
+        saveSelection.refreshSaves();
+        cards.show(root, "saves");
+    }
+
+    // ==========================================
+    // SETTINGS
+    // ==========================================
+
+    public void updateSettings(
+        boolean useAppendixFiles,
+        boolean enableSaveContinue
+    ) {
         settings.setAppendixFileIOEnabled(useAppendixFiles);
         settings.setSaveContinueEnabled(enableSaveContinue);
 
         if (!settingsFileHandler.saveSettings(settings)) {
             Ui.message(this,
-                "Settings could not be saved. The current selections will "
-                + "remain active until the application closes.");
+                "Settings could not be saved. The current selections "
+                + "will remain active until the application closes.");
         }
 
         menu.refreshButtons();
@@ -123,11 +155,14 @@ public class MainFrame extends JFrame {
 
     public void showAppendixEVisualNotes() {
         String notes = controller.getAppendixEVisualNotes();
+
         JTextArea textArea = new JTextArea(notes, 22, 72);
         textArea.setEditable(false);
         textArea.setLineWrap(false);
         textArea.setCaretPosition(0);
-        textArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        textArea.setFont(
+            new Font(Font.MONOSPACED, Font.PLAIN, 12)
+        );
 
         JScrollPane scrollPane = new JScrollPane(textArea);
         scrollPane.setPreferredSize(new Dimension(760, 430));
@@ -140,41 +175,174 @@ public class MainFrame extends JFrame {
         );
     }
 
+    // ==========================================
+    // START NEW ADVENTURE
+    // ==========================================
+
     public void startGame(String name) {
-        controller.startGame(name, settings.isAppendixFileIOEnabled());
+
+        boolean overwrite = false;
+
+        if (controller.hasSavedGame(name)) {
+
+            overwrite = Ui.confirm(
+                this,
+                "EXISTING ADVENTURE",
+                "A saved adventure for " + name
+                    + " already exists. Starting again will "
+                    + "permanently replace it.",
+                "REPLACE SAVE",
+                "CANCEL"
+            );
+
+            if (!overwrite) {
+                return;
+            }
+        }
+
+        boolean started = controller.startNewGame(
+            name,
+            settings.isAppendixFileIOEnabled(),
+            overwrite
+        );
+
+        if (!started) {
+            Ui.message(this,
+                "The new adventure could not be started.");
+            return;
+        }
 
         if (settings.isAppendixFileIOEnabled()
-                && !controller.getAppendixDataStatus().contains("successfully")) {
+                && !controller.getAppendixDataStatus()
+                    .contains("successfully")) {
+
             Ui.message(this, controller.getAppendixDataStatus());
         }
 
         gameplay.refreshAll();
         gameplay.showWorld();
+
         cards.show(root, "game");
     }
+
+    // ==========================================
+    // CONTINUE SAVED ADVENTURE
+    // ==========================================
+
+    public void continueGame(String playerName) {
+
+        if (!settings.isSaveContinueEnabled()) {
+            Ui.message(this,
+                "Save and Continue is currently disabled in Settings.");
+            return;
+        }
+
+        if (!controller.loadSavedGame(playerName)) {
+            Ui.message(this,
+                "That saved adventure could not be loaded.");
+
+            saveSelection.refreshSaves();
+            return;
+        }
+
+        gameplay.refreshAll();
+        gameplay.showWorld();
+
+        cards.show(root, "game");
+    }
+
+    // Opens the save selection screen.
+    public void continueGame() {
+        showSaveSelection();
+    }
+
+    public boolean hasSavedGame() {
+        return settings.isSaveContinueEnabled()
+            && controller.hasSavedGame();
+    }
+
+    // ==========================================
+    // QUIT ADVENTURE
+    // ==========================================
+
+    public void quitAdventure() {
+
+        if (controller.getGame().getPlayer() == null
+                || !controller.getGame().isRunning()) {
+            return;
+        }
+
+        boolean confirmed = Ui.confirm(
+            this,
+            "QUIT ADVENTURE",
+            "Are you sure you want to quit this adventure?\n\n"
+                + "Your current stats will be recorded in the "
+                + "leaderboard, and your saved adventure will "
+                + "be deleted.",
+            "QUIT ADVENTURE",
+            "KEEP PLAYING"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        controller.quitGame();
+        controller.resetSession();
+
+        showMenu();
+    }
+
+    // ==========================================
+    // RETURN TO MENU
+    // ==========================================
+
+    /**
+     * Saves progress when enabled and returns to the menu.
+     * This does not submit the adventure to the leaderboard.
+     */
+    public void endSession() {
+
+        if (controller.getGame().getPlayer() != null
+                && controller.getGame().isRunning()
+                && settings.isSaveContinueEnabled()) {
+
+            if (!controller.saveGame()) {
+                Ui.message(this,
+                    "Progress could not be saved. "
+                    + "You will remain in the game.");
+                return;
+            }
+        }
+
+        controller.resetSession();
+        showMenu();
+    }
+
+    // ==========================================
+    // GENERAL
+    // ==========================================
 
     public void showMessage(String message) {
         Ui.message(this, message);
     }
 
-    /**
-     * Saves an active game before closing when Save and Continue is enabled.
-     * If the option is disabled, the player is asked to exit without saving.
-     */
     public void exitApplication() {
         closeApplication();
     }
 
     private void closeApplication() {
+
         if (controller.getGame().getPlayer() != null
                 && controller.getGame().isRunning()) {
 
             if (settings.isSaveContinueEnabled()) {
+
                 boolean confirmed = Ui.confirm(
                     this,
                     "SAVE AND EXIT",
-                    "Save your progress and exit? You can continue this adventure "
-                        + "from the main menu next time.",
+                    "Save your progress and exit? "
+                        + "You can continue this adventure later.",
                     "SAVE AND EXIT",
                     "KEEP PLAYING"
                 );
@@ -188,12 +356,15 @@ public class MainFrame extends JFrame {
                         "Your game could not be saved. Please try again.");
                     return;
                 }
+
             } else {
+
                 boolean confirmed = Ui.confirm(
                     this,
                     "EXIT WITHOUT SAVING",
-                    "Save and Continue is disabled. Exiting now will discard "
-                        + "the current adventure.",
+                    "Save and Continue is disabled. Your current "
+                        + "unsaved progress will be lost. "
+                        + "Existing saved adventures will remain.",
                     "EXIT WITHOUT SAVING",
                     "KEEP PLAYING"
                 );
@@ -205,35 +376,5 @@ public class MainFrame extends JFrame {
         }
 
         dispose();
-    }
-
-    public boolean hasSavedGame() {
-        return settings.isSaveContinueEnabled() && controller.hasSavedGame();
-    }
-
-    public void continueGame() {
-        if (!settings.isSaveContinueEnabled()) {
-            Ui.message(this, "Save and Continue is currently disabled in Settings.");
-            return;
-        }
-
-        if (!controller.loadSavedGame()) {
-            Ui.message(this,
-                "No valid saved game was found. Start a new adventure instead.");
-            return;
-        }
-
-        gameplay.refreshAll();
-        gameplay.showWorld();
-        cards.show(root, "game");
-    }
-
-    public void endSession() {
-        controller.quitGame();
-        dispose();
-
-        SwingUtilities.invokeLater(() ->
-            new MainFrame().setVisible(true)
-        );
     }
 }
