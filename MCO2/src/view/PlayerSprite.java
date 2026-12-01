@@ -132,7 +132,9 @@ public class PlayerSprite {
         int x2 = (column + 1) * spriteSheet.getWidth() / COLUMNS;
 
         int y1 = row * spriteSheet.getHeight() / ROWS;
-        int y2 = (row + 1) * spriteSheet.getHeight() / ROWS;
+        int y2 = (row == 2)
+            ? 760
+            : (row + 1) * spriteSheet.getHeight() / ROWS;
 
         // Extract only the selected animation frame.
         return spriteSheet.getSubimage(

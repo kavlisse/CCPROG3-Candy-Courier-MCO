@@ -229,6 +229,12 @@ public class GamePanel extends JPanel {
         bind(input, actions, KeyEvent.VK_RIGHT, "right", "right");
         bind(input, actions, KeyEvent.VK_D, "d", "right");
 
+        // DIAGONAL MOVEMENT (3-STAR UNLOCK)
+        bind(input, actions, KeyEvent.VK_Q, "q", "up-left");
+        bind(input, actions, KeyEvent.VK_E, "e", "up-right");
+        bind(input, actions, KeyEvent.VK_Z, "z", "down-left");
+        bind(input, actions, KeyEvent.VK_C, "c", "down-right");
+
         // SPACE AND ENTER TO INTERACT.
         // A KeyEventDispatcher handles these keys before focused buttons
         // can consume them for their own default Space/Enter actions.
@@ -306,8 +312,22 @@ public class GamePanel extends JPanel {
 
         if (controller.movePlayer(direction)) {
 
-            // Update the sprite's facing direction.
-            worldPanel.setPlayerDirection(direction);
+            // Use existing four-direction sprites for diagonal movement.
+            String spriteDirection = direction;
+
+            switch (direction) {
+                case "up-left":
+                case "up-right":
+                    spriteDirection = "up";
+                    break;
+
+                case "down-left":
+                case "down-right":
+                    spriteDirection = "down";
+                    break;
+            }
+
+            worldPanel.setPlayerDirection(spriteDirection);
 
             status.setText(
                 "You moved " + direction.toUpperCase() + "."

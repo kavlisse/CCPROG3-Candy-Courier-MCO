@@ -607,11 +607,10 @@ public class WorldPanel extends JPanel {
 
         // BLUE COURIER SPRITE
 
+
         /**
          * Draws the player's courier sprite using the current animation
          * frame and facing direction retrieved from PlayerSprite.
-         * Removes transparent padding before scaling the sprite to make
-         * the character more visible while preserving its proportions.
          *
          * @param g2 the Graphics2D context used for drawing the sprite
          * @param cx the horizontal center coordinate of the icon
@@ -631,42 +630,11 @@ public class WorldPanel extends JPanel {
                 return;
             }
 
-            // Find the visible boundaries of the sprite
-            int minX = frame.getWidth();
-            int minY = frame.getHeight();
-            int maxX = -1;
-            int maxY = -1;
-
-            for (int y = 0; y < frame.getHeight(); y++) {
-                for (int x = 0; x < frame.getWidth(); x++) {
-
-                    int alpha = (frame.getRGB(x, y) >>> 24) & 0xFF;
-
-                    if (alpha > 10) {
-                        minX = Math.min(minX, x);
-                        minY = Math.min(minY, y);
-                        maxX = Math.max(maxX, x);
-                        maxY = Math.max(maxY, y);
-                    }
-                }
-            }
-
-            if (maxX < minX || maxY < minY) {
-                return;
-            }
-
-            // Remove transparent padding
-            frame = frame.getSubimage(
-                minX,
-                minY,
-                maxX - minX + 1,
-                maxY - minY + 1
-            );
-
-            // Scale the sprite while preserving its proportions
+            // Calculate available space inside the tile.
             int availableWidth = Math.max(1, getWidth() - 12);
             int availableHeight = Math.max(1, getHeight() - 12);
 
+            // Scale the complete animation frame while preserving its proportions.
             double scale = Math.min(
                 (double) availableWidth / frame.getWidth(),
                 (double) availableHeight / frame.getHeight()
@@ -675,6 +643,7 @@ public class WorldPanel extends JPanel {
             int width = Math.max(1, (int) (frame.getWidth() * scale));
             int height = Math.max(1, (int) (frame.getHeight() * scale));
 
+            // Center the complete sprite inside the tile.
             int x = cx - width / 2;
             int y = cy - height / 2;
 
@@ -692,6 +661,7 @@ public class WorldPanel extends JPanel {
                 null
             );
         }
+
     }   
 }
 

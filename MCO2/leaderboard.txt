@@ -1,5 +1,5 @@
 Callie, 5-star, 99 days, 9999 steps
-k, 3-star, 13 days, 873 steps
 Karilla, 3-star, 67 days, 420 steps
 Togan, 2-star, 1 days, 39 steps
+k, 1-star, 2 days, 107 steps
 Aubrey, 0-star, 10 days, 18 steps

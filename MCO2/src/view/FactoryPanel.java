@@ -58,10 +58,11 @@ public class FactoryPanel {
         int dialogWidth = Math.min(1100, screenSize.width - 60);
         int dialogHeight = Math.min(800, screenSize.height - 80);
 
-        // Calculate candy card dimensions so the entire grid fits.
-        int availableGridWidth = dialogWidth - 100;
-        int availableGridHeight = dialogHeight - 230;
+        // Calculate the available space inside the dialog.
+        int availableGridWidth = dialogWidth - 80;
+        int availableGridHeight = dialogHeight - 240;
 
+        // Calculate candy card dimensions based on the available space.
         int cellWidth = Math.min(
             140,
             Math.max(
@@ -78,6 +79,7 @@ public class FactoryPanel {
             )
         );
 
+        // Calculate the complete grid dimensions.
         int gridWidth =
             columns * cellWidth + (columns - 1) * 8;
 
@@ -294,11 +296,22 @@ public class FactoryPanel {
         );
         gridContainer.setOpaque(false);
         gridContainer.add(grid);
-        gridContainer.setPreferredSize(
-            new Dimension(gridWidth, gridHeight)
-        );
 
-        center.add(gridContainer, BorderLayout.CENTER);
+        // Make the factory grid scrollable.
+        JScrollPane scrollPane = new JScrollPane(gridContainer);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.setBackground(Ui.CREAM);
+        scrollPane.getViewport().setBackground(Ui.CREAM);
+        scrollPane.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
+        );
+        scrollPane.setVerticalScrollBarPolicy(
+            JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+        );
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getHorizontalScrollBar().setUnitIncrement(16);
+
+        center.add(scrollPane, BorderLayout.CENTER);
         root.add(center, BorderLayout.CENTER);
 
         // FOOTER
